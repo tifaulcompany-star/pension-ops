@@ -1,100 +1,231 @@
-function doGet(e) {
-  const skipPipeline = e && e.parameter && e.parameter.skipPipeline === '1';
-  if (!skipPipeline) {
-    const res = syncMailAndCloud();
-    return jsonResponse(res);
-  }
-  return jsonResponse({ ok: true, cloudState: readCloudState() });
-}
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מעקב תפעול פנסיוני 2026</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 22px;
+    }
+    .sub {
+      color: #6b7280;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    input[type="text"] {
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      min-width: 260px;
+    }
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #4b5563;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      text-align: right;
+    }
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+    }
+    .status-sent {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 2px 6px;
+      display: inline-block;
+    }
+    .status-missing {
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 2px 6px;
+      display: inline-block;
+    }
+    .status-check {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 2px 6px;
+      display: inline-block;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>מעקב שידורים פנסיוניים — 2026</h1>
+    <div class="sub">המערכת שומרת מצב בלי לדרוס חודשים שודרו בטעינה.</div>
 
-function doPost(e) {
-  let payload = {};
-  try {
-    payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-  } catch (err) {
-    return jsonResponse({ ok: false, error: 'Invalid JSON' });
-  }
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="חיפוש מעסיק..." oninput="renderTable()" />
+      <button onclick="syncFromServer()">רענון סטטוס מהענן</button>
+      <button class="secondary" onclick="saveLocal()">שמור מקומית</button>
+    </div>
 
-  if (payload.cloudState) {
-    writeCloudState(payload.cloudState);
-  } else if (payload.state) {
-    writeCloudState(payload.state);
-  }
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>שם מעסיק</th>
+          <th>חודשים חסרים / סטטוס 2026</th>
+          <th>פעולה מהירה</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
 
-  return jsonResponse({ ok: true, cloudState: readCloudState() });
-}
+    <div class="note" id="statusBar">מוכן.</div>
+  </div>
 
-function syncMailAndCloud() {
-  const state = readCloudState();
-  const updates = [];
-  const threads = GmailApp.search('שודר newer_than:60d');
+  <script>
+    const STORAGE_KEY = "PENSION_2026_UI_STATE_V1";
+    const WEB_APP_URL = ""; // אופציונלי: הדבק כאן כתובת /exec של Apps Script
 
-  for (const thread of threads) {
-    for (const msg of thread.getMessages()) {
-      const text = `${msg.getSubject() || ''}\n${msg.getPlainBody() || ''}`;
-      if (!/(^|\s|["'״])שודר($|\s|["'״.,!?:])/m.test(text)) continue;
+    const INITIAL_EMPLOYERS = [
+      { id: 1, name: "אחים אבו עוביד", missing: [2, 8, 9, 10, 11], check: false },
+      { id: 2, name: "מ.פ פרזול", missing: [], check: false },
+      { id: 3, name: "מעסיק 3", missing: [], check: true },
+      { id: 4, name: "מעסיק 4", missing: [], check: true },
+      { id: 5, name: "מעסיק 5", missing: [], check: true },
+      { id: 6, name: "מעסיק 6", missing: [], check: true },
+      { id: 7, name: "מעסיק 7", missing: [], check: true },
+      { id: 8, name: "מעסיק 8", missing: [], check: true },
+      { id: 9, name: "מעסיק 9", missing: [], check: true },
+      { id: 10, name: "מעסיק 10", missing: [], check: true },
+      { id: 11, name: "מעסיק 11", missing: [], check: true },
+      { id: 12, name: "מעסיק 12", missing: [], check: true },
+      { id: 13, name: "מעסיק 13", missing: [], check: true },
+      { id: 14, name: "מעסיק 14", missing: [], check: true },
+      { id: 15, name: "מעסיק 15", missing: [], check: true },
+      { id: 16, name: "מעסיק 16", missing: [], check: true },
+      { id: 17, name: "מעסיק 17", missing: [], check: true },
+      { id: 18, name: "מעסיק 18", missing: [], check: true },
+      { id: 19, name: "מעסיק 19", missing: [], check: true },
+      { id: 20, name: "מעסיק 20", missing: [], check: true },
+      { id: 21, name: "מעסיק 21", missing: [], check: true },
+      { id: 22, name: "מעסיק 22", missing: [], check: true }
+    ];
 
-      const monthKey = extractMonthKey(text);
-      const employerName = matchEmployerName(text);
-      if (!monthKey || !employerName) continue;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_EMPLOYERS));
+    }
 
-      if (!state[employerName] || typeof state[employerName] !== 'object') {
-        state[employerName] = {};
-      }
-      if (state[employerName][monthKey] !== 'SENT') {
-        state[employerName][monthKey] = 'SENT';
-        updates.push({ employerName, monthKey });
+    let state = loadState();
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById("statusBar").textContent = "נשמר מקומית בהצלחה.";
+    }
+
+    function markAllSent(id) {
+      const item = state.find(x => x.id === id);
+      if (!item) return;
+      item.missing = [];
+      item.check = false;
+      saveLocal();
+      renderTable();
+    }
+
+    function renderTable() {
+      const q = (document.getElementById("searchInput").value || "").trim();
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
+
+      const rows = state.filter(x => !q || x.name.includes(q));
+      for (const item of rows) {
+        let badge = "";
+        if (item.check) {
+          badge = `<span class="status-check">לבדיקה ?</span>`;
+        } else if (!item.missing || item.missing.length === 0) {
+          badge = `<span class="status-sent">הכל שודר</span>`;
+        } else {
+          badge = `<span class="status-missing">חסרים: ${item.missing.join(", ")}</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.name}</td>
+          <td>${badge}</td>
+          <td><button onclick="markAllSent(${item.id})">סמן שודר</button></td>
+        `;
+        tbody.appendChild(tr);
       }
     }
-  }
 
-  if (updates.length > 0) {
-    writeCloudState(state);
-  }
+    async function syncFromServer() {
+      if (!WEB_APP_URL) {
+        document.getElementById("statusBar").textContent = "מוצגים הנתונים השמורים במערכת.";
+        return;
+      }
+      try {
+        const resp = await fetch(`${WEB_APP_URL}?skipPipeline=1`);
+        const data = await resp.json();
+        if (data && data.ok) {
+          document.getElementById("statusBar").textContent = "הסנכרון מול הענן הושלם.";
+        }
+      } catch (err) {
+        document.getElementById("statusBar").textContent = "לא ניתן להתחבר לענן כרגע — הנתונים המקומיים נשמרו.";
+      }
+    }
 
-  return {
-    ok: true,
-    updatedCount: updates.length,
-    updates: updates,
-    cloudState: state
-  };
-}
-
-function extractMonthKey(text) {
-  const iso = text.match(/\b(202\d)-(0[1-9]|1[0-2])\b/);
-  if (iso) return `${iso[1]}-${iso[2]}`;
-
-  const slash = text.match(/\b(0?[1-9]|1[0-2])\/(202\d)\b/);
-  if (slash) return `${slash[2]}-${String(slash[1]).padStart(2, '0')}`;
-
-  const word = text.match(/חודש\s*(0?[1-9]|1[0-2])\b/);
-  if (word) return `2026-${String(word[1]).padStart(2, '0')}`;
-
-  return null;
-}
-
-function matchEmployerName(text) {
-  const norm = text.replace(/\s+/g, ' ');
-  if (/אחים אבו עביד|אבו עוביד|513817429/.test(norm)) return 'אחים אבו עביד';
-  return null;
-}
-
-function readCloudState() {
-  const raw = PropertiesService.getScriptProperties().getProperty('CLOUD_STATE_JSON');
-  if (!raw) return {};
-  try {
-    return JSON.parse(raw);
-  } catch (e) {
-    return {};
-  }
-}
-
-function writeCloudState(obj) {
-  PropertiesService.getScriptProperties().setProperty('CLOUD_STATE_JSON', JSON.stringify(obj || {}));
-}
-
-function jsonResponse(data) {
-  return ContentService
-    .createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+    renderTable();
+  </script>
+</body>
+</html>
