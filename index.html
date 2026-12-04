@@ -141,6 +141,11 @@
       color: #ffffff;
       border-color: #dc2626;
     }
+    button.btn-seed {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -234,7 +239,6 @@
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #fafcff; }
     .emp-title { font-weight: 700; font-size: 0.96rem; }
-    .emp-hp-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
     .contact-input {
       width: 100%;
       min-width: 135px;
@@ -435,6 +439,7 @@
       <button class="btn-primary" onclick="syncFromCloud(true)">סנכרן מייל וענן</button>
       <button onclick="syncFromCloud(false)">רענן</button>
       <button onclick="saveToCloud(false)">שמור שינויים</button>
+      <button class="btn-seed" onclick="applyTableSeedAndSave()">טען נתוני טבלה (2026) ושמור לענן</button>
       <input id="apiUrl" class="api-input" type="text" value="https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec" />
     </div>
 
@@ -601,7 +606,7 @@
       }));
       return {
         employers,
-        alerts: [{ time: nowTime(), text: "המערכת מוכנה — כולל הוספת מעסיקים, בדיקת קבצים והודעות WhatsApp." }],
+        alerts: [{ time: nowTime(), text: "המערכת מוכנה עם חודשי החוסרים המעודכנים (2026)." }],
         updatedAt: new Date().toISOString()
       };
     }
@@ -629,6 +634,33 @@
     function getMissingMonths(emp) {
       ensureMonths(emp);
       return MONTHS.filter(m => emp.months[`2026-${m}`].status === "MISSING");
+    }
+
+    async function applyTableSeedAndSave() {
+      Object.entries(INITIAL_MISSING_MAP).forEach(([name, missArr]) => {
+        const existing = state.employers.find(e => e.name === name);
+        if (existing) {
+          existing.months = buildMonthsForName(name);
+        } else {
+          const maxId = state.employers.reduce((acc, e) => Math.max(acc, e.id || 0), 0);
+          state.employers.push({
+            id: maxId + 1,
+            name,
+            email: "",
+            phone: "",
+            hp: "",
+            months: buildMonthsForName(name)
+          });
+        }
+      });
+      state.alerts.unshift({
+        time: nowTime(),
+        text: "נטענו ונשמרו בענן חודשי החוסרים המעודכנים מהטבלה (2026)."
+      });
+      state.alerts = state.alerts.slice(0, 40);
+      renderEmployers();
+      if (activeModalEmployerId) renderModalContent();
+      await saveToCloud(false);
     }
 
     function addNewEmployer() {
