@@ -2,778 +2,522 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ראש שקט - מערכת תפעול פנסיוני</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>תפעול פנסיוני — מעקב חודשים ושידורים</title>
   <style>
     :root {
       --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1220;
+      --card: #1e293b;
+      --card-2: #0b1220;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #334155;
+      --line: #334155;
       --accent: #38bdf8;
       --ok: #22c55e;
-      --warn: #f59e0b;
+      --warn: #eab308;
       --err: #ef4444;
+      --ready: #60a5fa;
+      --pending: #64748b;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
-    html, body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
-      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      overflow-x: hidden;
-      -webkit-text-size-adjust: 100%;
+      padding: 12px;
     }
-    header {
-      background: var(--panel-2);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+    .wrap { max-width: 1450px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
+    .bar {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    h1 { margin: 0; font-size: 1.2rem; }
-    .sub { color: var(--muted); font-size: 0.8rem; }
-    .container { max-width: 1400px; width: 100%; margin: 16px auto; padding: 0 14px; display: grid; gap: 16px; }
-    .sync-bar {
-      background: linear-gradient(90deg, #0b1220 0%, #172554 100%);
-      border: 1px solid #1d4ed8;
+      gap: 8px;
+      background: var(--card);
+      padding: 10px;
       border-radius: 12px;
-      padding: 12px 16px;
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    input, button, select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      background: var(--card-2);
+      color: var(--text);
+    }
+    input[type="text"] { flex: 1; min-width: 210px; }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.9; }
+    button.primary { background: var(--accent); color: #062033; border: none; }
+    button.active-filter { background: var(--err); color: #fff; border: none; }
+    .status-line {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
       gap: 10px;
-    }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 0; }
-    .kpi .num { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
-    .grid-main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
-    @media (max-width: 1120px) { .grid-main { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-width: 0; }
-    .card h2 { margin: 0 0 10px; font-size: 1.02rem; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
-    input, select, textarea {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.84rem;
-      max-width: 100%;
-    }
-    input, select { height: 34px; }
-    input.ltr-field { direction: ltr; text-align: right; unicode-bidi: isolate; }
-    button {
-      background: var(--accent);
-      color: #062033;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.82rem;
-      height: 34px;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.secondary { background: #334155; color: var(--text); }
-    button.ok { background: var(--ok); color: #052e16; }
-    button.warn { background: var(--warn); color: #271500; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 7px 5px; text-align: right; vertical-align: middle; }
-    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.55); white-space: nowrap; }
-    .badge { padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; display: inline-block; margin-bottom: 2px; }
-    .st-none { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-    .st-checked { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .st-sent { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-    .st-done { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    .f-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
-    .f-err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .f-rec { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
-    .f-none { background: rgba(148, 163, 184, 0.14); color: #94a3b8; }
-    .dropzone {
-      border: 2px dashed var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      background: rgba(15, 23, 42, 0.45);
-      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--muted);
       margin-bottom: 10px;
     }
-    .dropzone.dragover { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
-    .msg-err { color: #fca5a5; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); padding: 7px 9px; border-radius: 8px; margin-bottom: 6px; font-size: 0.82rem; }
-    .msg-warn { color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); padding: 7px 9px; border-radius: 8px; margin-bottom: 6px; font-size: 0.82rem; }
-    .msg-ok { color: #86efac; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35); padding: 7px 9px; border-radius: 8px; margin-bottom: 6px; font-size: 0.82rem; }
-    .alerts-box { max-height: 220px; overflow-y: auto; display: grid; gap: 6px; }
-    .table-wrap { max-height: 540px; overflow-y: auto; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-
-    /* התאמה אוטומטית למסכי אייפון ומובייל */
-    @media (max-width: 768px) {
-      header { padding: 12px 14px; }
-      h1 { font-size: 1.08rem; }
-      .container { margin: 10px auto; padding: 0 10px; gap: 12px; }
-      .sync-bar { padding: 12px; }
-      .kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .kpi { padding: 10px; }
-      .kpi .num { font-size: 1.2rem; }
-      .card { padding: 12px; border-radius: 10px; }
-      input, select, textarea { font-size: 16px; }
-      input, select { height: 38px; }
-      table input, table select { font-size: 16px; height: 34px; }
-      button { height: 38px; font-size: 0.82rem; padding: 6px 10px; }
-      .toolbar button { flex: 1 1 auto; }
-      table { min-width: 680px; }
-      .table-wrap { max-height: 440px; }
+    .table-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow-x: auto;
     }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1150px;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--card-2);
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    td.emp-col, th.emp-col {
+      text-align: right;
+      position: sticky;
+      right: 0;
+      background: var(--card);
+      z-index: 1;
+      padding-right: 10px;
+      font-weight: 700;
+    }
+    th.emp-col { background: var(--card-2); z-index: 3; }
+    .m-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .m-SENT { background: rgba(34, 197, 94, 0.18); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .m-READY { background: rgba(96, 165, 250, 0.22); color: #93c5fd; border-color: rgba(96, 165, 250, 0.45); }
+    .m-MISSING { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .m-ERROR { background: rgba(234, 179, 8, 0.2); color: #fde047; border-color: rgba(234, 179, 8, 0.45); }
+    .m-PENDING { background: rgba(100, 116, 139, 0.16); color: #cbd5e1; border-color: rgba(100, 116, 139, 0.35); }
+    .chip-miss {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 999px;
+      padding: 2px 7px;
+      margin: 0 2px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .chip-ok {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .act-group {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .btn-mini {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+    }
+    .btn-sent-all {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .alerts {
+      margin-top: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+    .alert-item { padding: 4px 0; border-bottom: 1px dashed rgba(148,163,184,0.2); }
+    .alert-item:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>ראש שקט – מערכת תפעול פנסיוני</h1>
-    <div class="sub" id="cloudSyncStatus">סנכרון ענן פעיל (tifaul.company@gmail.com)</div>
-  </div>
-  <div class="toolbar" style="margin:0;">
-    <button class="secondary" onclick="pullCloudOnly()">רענן מענן</button>
-    <button class="secondary" onclick="exportData()">ייצוא גיבוי JSON</button>
-    <button class="secondary" onclick="document.getElementById('importFile').click()">ייבוא גיבוי</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
-    <button class="secondary" onclick="resetDemo()">איפוס רשימה ל-21 מעסיקים</button>
-  </div>
-</header>
+  <div class="wrap">
+    <h1>מערכת תפעול פנסיוני — מעקב חודשים (2026) ושידורים</h1>
+    <div class="sub">לחיצה על חודש מחליפה סטטוס • השב במייל עם "שודר" מעדכן אוטומטית • כפתורים מהירים לסימון כל החוסרים או איפוס מעסיק</div>
 
-<div class="container">
-  <div class="sync-bar">
-    <div style="flex:1; min-width:220px;">
-      <strong>חיבור ענן וסנכרון מייל (tifaul.company@gmail.com)</strong>
-      <div class="sub">כל עריכה באייפון או במחשב נשמרת בענן ומושכת קבצי XML/DAT מתיבת המייל</div>
-    </div>
-    <div class="toolbar" style="margin:0; flex:1.3; justify-content:flex-end;">
-      <input type="url" id="gasUrlInput" class="ltr-field" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:220px;" onchange="saveGasUrl(this.value)" />
-      <button id="syncBtn" class="ok" onclick="syncFromGmail()">סנכרן קבצים מהמייל</button>
-    </div>
-  </div>
-
-  <div class="kpis">
-    <div class="kpi"><div class="sub">סה"כ מעסיקים</div><div class="num" id="kpiTotal">0</div></div>
-    <div class="kpi"><div class="sub">ממתינים לקובץ</div><div class="num" id="kpiWaiting">0</div></div>
-    <div class="kpi"><div class="sub">נבדקו / ממתינים להעברה</div><div class="num" id="kpiPendingPay">0</div></div>
-    <div class="kpi"><div class="sub">סכום מצטבר שזוהה (₪)</div><div class="num" id="kpiSum">0.00</div></div>
-  </div>
-
-  <div class="grid-main">
-    <div class="card">
-      <h2>מעקב מעסיקים וסטטוס דיווח</h2>
-      <div class="toolbar">
-        <input type="text" id="searchInput" placeholder="חיפוש לפי שם מעסיק או ח.פ..." oninput="renderTable()" style="flex:1; min-width:160px;" />
-        <select id="statusFilter" onchange="renderTable()">
-          <option value="ALL">כל הסטטוסים</option>
-          <option value="NO_FILE">אין קובץ</option>
-          <option value="CHECKED">קובץ התקבל ונבדק</option>
-          <option value="SENT_REQ">נשלחה דרישת העברה</option>
-          <option value="APPROVED">דווח ואושר</option>
-        </select>
-      </div>
-      <div class="toolbar">
-        <input type="text" id="newName" placeholder="שם מעסיק חדש" style="flex:1; min-width:120px;" />
-        <input type="text" id="newHp" class="ltr-field" placeholder="ח.פ / מזהה" style="width:110px;" />
-        <input type="text" id="newPhone" class="ltr-field" placeholder="050-0000000" style="width:120px;" />
-        <input type="email" id="newCpaEmail" class="ltr-field" placeholder="cpa@mail.com" style="width:150px;" />
-        <button onclick="addEmployer()">+ הוסף</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>מעסיק</th>
-              <th>ח.פ.</th>
-              <th>טלפון</th>
-              <th>מייל רו"ח</th>
-              <th>חודש/קופה</th>
-              <th>סכום (₪)</th>
-              <th>קובץ וסטטוס</th>
-              <th>פעולות</th>
-            </tr>
-          </thead>
-          <tbody id="employersBody"></tbody>
-        </table>
-      </div>
+    <div class="bar">
+      <input id="apiUrl" type="text" value="https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec" placeholder="כתובת Web App של Apps Script" />
+      <button class="primary" onclick="syncCloud(true)">סנכרן קבצים ומייל</button>
+      <button onclick="syncCloud(false)">רענן מענן (מהיר)</button>
+      <button id="onlyMissingBtn" onclick="toggleOnlyMissing()">הצג רק מעסיקים עם חוסרים</button>
+      <button onclick="saveCloudState()">שמור לענן</button>
     </div>
 
-    <div style="display:grid; gap:16px; min-width:0;">
-      <div class="card">
-        <h2>בדיקת קובץ דיווח (XML / DAT) והכנת הודעה</h2>
-        <div id="dropzone" class="dropzone" onclick="document.getElementById('xmlInput').click()">
-          <strong>גרור לכאן קובץ XML / DAT של מעסיק או לחץ לבחירה</strong>
-          <div class="sub">זיהוי מעסיק, בדיקת תקינות וחישוב סכומים לפי קופה</div>
-          <input type="file" id="xmlInput" accept=".xml,.dat,.txt" multiple style="display:none" onchange="handleFileSelect(event)" />
-        </div>
-        <div id="analysisBox">
-          <div class="sub">טרם נטען קובץ לבדיקה.</div>
-        </div>
-        <div style="margin-top:10px;">
-          <label class="sub">הודעת וואטסאפ מוכנה למעסיק (ניתן לעריכה חופשית):</label>
-          <textarea id="waMessage" rows="5" style="width:100%; margin-top:4px;"></textarea>
-          <div class="toolbar" style="margin-top:8px;">
-            <button class="ok" onclick="copyWaAndMark()">העתק וסמן "נשלחה דרישה"</button>
-            <button class="warn" onclick="openWhatsApp()">פתח ב-WhatsApp Web</button>
-          </div>
-        </div>
-      </div>
+    <div class="status-line">
+      <div id="syncStatus">מוכן לעבודה</div>
+      <div id="summaryCounts"></div>
+    </div>
 
-      <div class="card">
-        <h2>התראות מערכת ויומן פעילות</h2>
-        <div id="alertsBox" class="alerts-box"></div>
-      </div>
+    <div class="legend">
+      <span><strong style="color:#86efac">✓</strong> שודר</span>
+      <span><strong style="color:#93c5fd">📄</strong> קובץ מוכן לשידור</span>
+      <span><strong style="color:#fca5a5">✗</strong> חסר דיווח</span>
+      <span><strong style="color:#fde047">!</strong> שגיאה בקובץ</span>
+      <span><strong style="color:#cbd5e1">?</strong> לבדיקה / לא הוזן</span>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th class="emp-col">מעסיק</th>
+            <th>01</th><th>02</th><th>03</th><th>04</th><th>05</th><th>06</th>
+            <th>07</th><th>08</th><th>09</th><th>10</th><th>11</th><th>12</th>
+            <th>חוסרים (2026)</th>
+            <th>פעולות מהירות</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+
+    <div class="alerts">
+      <strong>יומן עדכונים אחרון:</strong>
+      <div id="alertsBox"></div>
     </div>
   </div>
-</div>
 
-<script>
-const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec";
+  <script>
+    const MONTHS = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+    const STATUS_ORDER = ["SENT", "READY", "MISSING", "ERROR", "PENDING"];
+    const STATUS_ICON = {
+      SENT: "✓",
+      READY: "📄",
+      MISSING: "✗",
+      ERROR: "!",
+      PENDING: "?"
+    };
 
-const INITIAL_EMPLOYERS = [
-  { name: "אחים אבו עביד", hp: "513817429" },
-  { name: "אלויסאם", hp: "580354918" },
-  { name: "אס אם סי", hp: "513309294" },
-  { name: "המאם אחמד", hp: "212743363" },
-  { name: "והב רכבים", hp: "516375680" },
-  { name: "ראאד חדאד", hp: "59347765" },
-  { name: "מ.פ פרזול", hp: "512877523" },
-  { name: "נגריית חשאן", hp: "517260238" },
-  { name: "מיכאל עבוד", hp: "50780402" },
-  { name: "עלי עואבדי", hp: "33933524" },
-  { name: "עליאן לביב", hp: "513150391" },
-  { name: "פירות וירקות סואעד", hp: "28208995" },
-  { name: "פקטורי 5", hp: "516929353" },
-  { name: "תצוגת סונדוס", hp: "59539015" },
-  { name: "דלק לימון", hp: "515388007" },
-  { name: "בשיר חוסין", hp: "40161663" },
-  { name: "פארמה פלוס", hp: "558374229" },
-  { name: "עמית השקעות", hp: "516451648" },
-  { name: "בונוס פיננסי", hp: "514493816" },
-  { name: "בית מרקחת אלאסראא", hp: "558174769" },
-  { name: "חאלד חוסין - טאבון אלעין", hp: "55212484" }
-].map((item, idx) => ({
-  id: idx + 1,
-  name: item.name,
-  hp: item.hp,
-  phone: "",
-  cpaEmail: "",
-  status: "NO_FILE",
-  fileState: "NONE",
-  month: "",
-  kupot: "",
-  amount: 0,
-  fileName: "",
-  lastChecked: ""
-}));
+    const INITIAL_MISSING_MAP = {
+      "אחים אבו עוביד": [2, 8, 9, 10, 11],
+      "אלויסאם": [11],
+      "אמיר מכבסה": [9, 10, 11],
+      "אס אם סי": [11],
+      "המאם אחמד": [3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "והב רכבים": [11],
+      "ראאד חדאד": null,
+      "מ.פ פרזול": [],
+      "נגריית חשאן": [6, 8, 9, 10],
+      "מיכאל עבוד": [11],
+      "עלי עואבדי": [11],
+      "עליאן לביב": [11],
+      "סואעד פירות": [11],
+      "פקטורי 5": [11],
+      "תצוגת סונדוס": [11],
+      "דלק לימון": [11],
+      "רימון עבוד": null,
+      "פארמה פלוס": [11],
+      "עמית השקעות": [11],
+      "בונוס פיננסי": null,
+      "בית מרקחת אסראא": [11],
+      "רם סטופ": null
+    };
 
-const STORAGE_KEY = "RoshSheketPensionState_v1";
-const GAS_URL_KEY = "RoshSheketGasUrl_v1";
-let state = loadState();
-let selectedEmployerId = state.employers[0]?.id || null;
-
-function normalizeStateObj(obj) {
-  const employers = (obj?.employers || INITIAL_EMPLOYERS).map((emp, i) => ({
-    id: emp.id || i + 1,
-    fileState: emp.fileName ? (emp.fileState || "RECEIVED") : "NONE",
-    ...emp
-  }));
-  const alerts = Array.isArray(obj?.alerts) && obj.alerts.length > 0
-    ? obj.alerts
-    : [{ time: nowTime(), text: "המערכת אותחלה עם 21 מעסיקים." }];
-  return {
-    employers,
-    alerts,
-    updatedAt: obj?.updatedAt || new Date().toISOString()
-  };
-}
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return normalizeStateObj(JSON.parse(raw));
-  } catch (e) {}
-  return normalizeStateObj({
-    employers: INITIAL_EMPLOYERS,
-    alerts: [{ time: nowTime(), text: "המערכת אותחלה עם 21 מעסיקים." }]
-  });
-}
-
-function setCloudStatus(text) {
-  const el = document.getElementById("cloudSyncStatus");
-  if (el) el.textContent = text;
-}
-
-function getApiUrl() {
-  return (document.getElementById("gasUrlInput")?.value || localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL).trim();
-}
-
-async function pushCloudState() {
-  const url = getApiUrl();
-  if (!url) return;
-  try {
-    setCloudStatus("שומר שינויים בענן...");
-    state.updatedAt = new Date().toISOString();
-    await fetch(url, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ state })
-    });
-    setCloudStatus(`מסונכרן לענן (${nowTime()})`);
-  } catch (e) {
-    setCloudStatus("נשמר מקומית (שגיאת חיבור לענן)");
-  }
-}
-
-function saveState(skipCloud = false) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (!skipCloud) pushCloudState();
-}
-
-function saveGasUrl(url) {
-  localStorage.setItem(GAS_URL_KEY, (url || "").trim());
-  addAlert("נשמרה כתובת החיבור ל-Gmail והענן.");
-}
-
-async function pullCloudOnly() {
-  const url = getApiUrl();
-  if (!url) return;
-  try {
-    setCloudStatus("טוען נתונים מהענן...");
-    const res = await fetch(`${url}?skipPipeline=1`);
-    const data = await res.json();
-    if (data.cloudState && Array.isArray(data.cloudState.employers)) {
-      const localTime = Date.parse(state.updatedAt || 0) || 0;
-      const cloudTime = Date.parse(data.cloudState.updatedAt || 0) || 0;
-      if (cloudTime >= localTime) {
-        state = normalizeStateObj(data.cloudState);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        renderTable();
-        renderAlerts();
-        if (selectedEmployerId) selectEmployer(selectedEmployerId);
-      }
-      setCloudStatus(`מסונכרן עם הענן (${nowTime()})`);
+    function buildMonthsForEmployer(name) {
+      const missingArr = Object.prototype.hasOwnProperty.call(INITIAL_MISSING_MAP, name)
+        ? INITIAL_MISSING_MAP[name]
+        : null;
+      const months = {};
+      MONTHS.forEach(m => {
+        const mNum = parseInt(m, 10);
+        let st = "SENT";
+        if (missingArr === null) {
+          st = "PENDING";
+        } else if (missingArr.includes(mNum)) {
+          st = "MISSING";
+        }
+        months[`2026-${m}`] = { status: st, amount: 0, fileName: "", kupot: "" };
+      });
+      return months;
     }
-  } catch (e) {
-    setCloudStatus("עובד על נתונים מקומיים");
-  }
-}
 
-async function syncFromGmail() {
-  const url = getApiUrl();
-  if (!url) return alert("נא להזין את כתובת הסנכרון מ-Google Apps Script.");
-  saveGasUrl(url);
-
-  const btn = document.getElementById("syncBtn");
-  btn.disabled = true;
-  btn.textContent = "מסנכרן מהמייל...";
-  try {
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.cloudState && Array.isArray(data.cloudState.employers)) {
-      const localTime = Date.parse(state.updatedAt || 0) || 0;
-      const cloudTime = Date.parse(data.cloudState.updatedAt || 0) || 0;
-      if (cloudTime > localTime) {
-        state = normalizeStateObj(data.cloudState);
-      }
+    function buildDefaultState() {
+      const employers = Object.keys(INITIAL_MISSING_MAP).map((name, idx) => ({
+        id: idx + 1,
+        name,
+        hp: "",
+        phone: "",
+        cpaEmail: "",
+        status: Array.isArray(INITIAL_MISSING_MAP[name]) && INITIAL_MISSING_MAP[name].length === 0 ? "SENT" : "TRACKING",
+        months: buildMonthsForEmployer(name)
+      }));
+      return {
+        employers,
+        alerts: [{ time: nowTime(), text: "המערכת אותחלה עם 22 מעסיקים ומעקב חודשי 01-12 לשנת 2026." }],
+        updatedAt: new Date().toISOString()
+      };
     }
-    const files = data.files || [];
-    if (files.length === 0) {
-      addAlert("בוצעה בדיקה ב-tifaul.company@gmail.com – לא נמצאו קבצי XML/DAT מעובדים.");
-    } else {
-      let updatedCount = 0;
-      files.forEach(f => {
-        if (f.content) {
-          const matched = analyzeXmlContent(f.content, f.fileName, { silent: true, processedAt: f.processedAt });
-          if (matched) updatedCount++;
-        } else if (f.employerId) {
-          const emp = state.employers.find(e => normId(e.hp) && normId(e.hp) === normId(f.employerId));
-          if (emp) {
-            applyFileResultToEmployer(emp, f, f.processedAt);
-            updatedCount++;
-          }
+
+    let state = buildDefaultState();
+    let onlyMissingFilter = false;
+
+    function nowTime() {
+      return new Date().toTimeString().slice(0, 5);
+    }
+
+    function ensureEmployerMonths(emp) {
+      if (!emp.months) emp.months = {};
+      MONTHS.forEach(m => {
+        const k = `2026-${m}`;
+        if (!emp.months[k]) {
+          emp.months[k] = { status: "PENDING", amount: 0, fileName: "", kupot: "" };
         }
       });
-      saveState();
-      renderTable();
-      addAlert(`סונכרנו ${files.length} קבצים מתיבת המייל (${updatedCount} שויכו למעסיקים).`);
     }
-  } catch (err) {
-    addAlert("שגיאה בחיבור לסקריפט של Gmail. ודא שהפריסה מוגדרת כ-כולם.");
-    alert("שגיאה במשיכת קבצים מהמייל – ודא שהפריסה ב-Apps Script מוגדרת ל'כולם' והכתובת תקינה.");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "סנכרן קבצים מהמייל";
-  }
-}
 
-function nowTime() {
-  return new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
-}
-
-function addAlert(text) {
-  state.alerts.unshift({ time: nowTime(), text });
-  state.alerts = state.alerts.slice(0, 40);
-  saveState();
-  renderAlerts();
-}
-
-function normId(val) {
-  return String(val || "").replace(/\D/g, "").replace(/^0+/, "");
-}
-
-function statusBadge(st) {
-  return {
-    NO_FILE: '<span class="badge st-none">אין קובץ</span>',
-    CHECKED: '<span class="badge st-checked">התקבל ונבדק</span>',
-    SENT_REQ: '<span class="badge st-sent">נשלחה דרישת העברה</span>',
-    APPROVED: '<span class="badge st-done">דווח ואושר</span>'
-  }[st] || st;
-}
-
-function fileBadge(emp) {
-  const fs = emp.fileState || (emp.fileName ? "RECEIVED" : "NONE");
-  const map = {
-    VALID: '<span class="badge f-ok">קובץ תקין</span>',
-    ERROR: '<span class="badge f-err">קובץ עם שגיאות</span>',
-    RECEIVED: '<span class="badge f-rec">קובץ התקבל</span>',
-    NONE: '<span class="badge f-none">טרם התקבל</span>'
-  };
-  return map[fs] || map.NONE;
-}
-
-function renderKPIs() {
-  const total = state.employers.length;
-  const waiting = state.employers.filter(e => e.status === "NO_FILE").length;
-  const pendingPay = state.employers.filter(e => e.status === "CHECKED" || e.status === "SENT_REQ").length;
-  const sum = state.employers.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
-  document.getElementById("kpiTotal").textContent = total;
-  document.getElementById("kpiWaiting").textContent = waiting;
-  document.getElementById("kpiPendingPay").textContent = pendingPay;
-  document.getElementById("kpiSum").textContent = sum.toLocaleString("he-IL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function renderTable() {
-  const q = document.getElementById("searchInput").value.trim().toLowerCase();
-  const stFilter = document.getElementById("statusFilter").value;
-  const tbody = document.getElementById("employersBody");
-  tbody.innerHTML = "";
-
-  const filtered = state.employers.filter(e => {
-    const matchQ = !q || e.name.toLowerCase().includes(q) || String(e.hp).includes(q) || (e.cpaEmail || "").toLowerCase().includes(q) || (e.fileName || "").toLowerCase().includes(q);
-    const matchSt = stFilter === "ALL" || e.status === stFilter;
-    return matchQ && matchSt;
-  });
-
-  filtered.forEach(emp => {
-    const fileMeta = [emp.lastChecked, emp.fileName].filter(Boolean).join(" · ");
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><strong>${escapeHtml(emp.name)}</strong></td>
-      <td>${escapeHtml(emp.hp)}</td>
-      <td><input type="text" class="ltr-field" value="${escapeAttr(emp.phone)}" placeholder="050-0000000" style="width:118px;" onchange="updateContact(${emp.id}, 'phone', this.value)" /></td>
-      <td><input type="email" class="ltr-field" value="${escapeAttr(emp.cpaEmail)}" placeholder="cpa@mail.com" style="width:155px;" onchange="updateContact(${emp.id}, 'cpaEmail', this.value)" /></td>
-      <td>${escapeHtml(emp.month || "-")}<br><span class="sub">${escapeHtml(emp.kupot || "")}</span></td>
-      <td>${Number(emp.amount || 0).toFixed(2)}</td>
-      <td>
-        ${fileBadge(emp)}<br>
-        ${statusBadge(emp.status)}
-        ${fileMeta ? `<br><span class="sub">${escapeHtml(fileMeta)}</span>` : ""}
-      </td>
-      <td>
-        <select style="font-size:0.8rem; width:120px;" onchange="changeStatus(${emp.id}, this.value)">
-          <option value="NO_FILE" ${emp.status === "NO_FILE" ? "selected" : ""}>אין קובץ</option>
-          <option value="CHECKED" ${emp.status === "CHECKED" ? "selected" : ""}>התקבל ונבדק</option>
-          <option value="SENT_REQ" ${emp.status === "SENT_REQ" ? "selected" : ""}>נשלחה דרישת העברה</option>
-          <option value="APPROVED" ${emp.status === "APPROVED" ? "selected" : ""}>דווח ואושר</option>
-        </select><br>
-        <button class="secondary" style="padding:4px 8px; height:auto; margin-top:4px; font-size:0.76rem;" onclick="selectEmployer(${emp.id})">בחר להודעה</button>
-      </td>
-    `;
-    tbody.appendChild(tr);
-  });
-  renderKPIs();
-}
-
-function renderAlerts() {
-  const box = document.getElementById("alertsBox");
-  box.innerHTML = state.alerts.map(a =>
-    `<div class="msg-ok" style="margin:0;"><strong>[${escapeHtml(a.time)}]</strong> ${escapeHtml(a.text)}</div>`
-  ).join("");
-}
-
-function updateContact(id, field, val) {
-  const emp = state.employers.find(x => x.id === id);
-  if (!emp) return;
-  emp[field] = val.trim();
-  saveState();
-  addAlert(`עודכן ${field === "phone" ? "טלפון" : "מייל רו\"ח"} עבור ${emp.name}.`);
-}
-
-function changeStatus(id, st) {
-  const emp = state.employers.find(x => x.id === id);
-  if (!emp) return;
-  emp.status = st;
-  saveState();
-  renderTable();
-  addAlert(`עודכן סטטוס עבור ${emp.name}.`);
-}
-
-function addEmployer() {
-  const name = document.getElementById("newName").value.trim();
-  const hp = document.getElementById("newHp").value.trim();
-  const phone = document.getElementById("newPhone").value.trim();
-  const cpaEmail = document.getElementById("newCpaEmail").value.trim();
-  if (!name || !hp) return alert("נא להזין שם מעסיק ומספר ח.פ./מזהה");
-  const nextId = state.employers.reduce((m, x) => Math.max(m, x.id), 0) + 1;
-  state.employers.push({ id: nextId, name, hp, phone, cpaEmail, status: "NO_FILE", fileState: "NONE", month: "", kupot: "", amount: 0, fileName: "", lastChecked: "" });
-  document.getElementById("newName").value = "";
-  document.getElementById("newHp").value = "";
-  document.getElementById("newPhone").value = "";
-  document.getElementById("newCpaEmail").value = "";
-  saveState();
-  renderTable();
-  addAlert(`נוסף מעסיק חדש: ${name} (${hp}).`);
-}
-
-function selectEmployer(id) {
-  selectedEmployerId = id;
-  const emp = state.employers.find(x => x.id === id);
-  if (!emp) return;
-  buildWaMessage(emp, emp.amount || 0, emp.kupot || "קופת הפנסיה", emp.month || "החודש");
-}
-
-function buildWaMessage(emp, totalAmount, kupotText, monthText) {
-  const amtStr = Number(totalAmount || 0).toLocaleString("he-IL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const msg =
-`שלום ${emp.name},
-התקבל ונבדק קובץ הדיווח הפנסיוני עבור חודש ${monthText || "השוטף"}.
-יש לבצע העברה בנקאית בסכום של ${amtStr} ₪ עבור ${kupotText || "קופות הפנסיה"}.
-נא לשלוח אישור העברה לאחר הביצוע כדי שאוכל לאשר סופית את הדיווח במערכת. תודה.`;
-  document.getElementById("waMessage").value = msg;
-}
-
-function handleFileSelect(e) {
-  Array.from(e.target.files || []).forEach(processFile);
-  e.target.value = "";
-}
-
-const dz = document.getElementById("dropzone");
-dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
-dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
-dz.addEventListener("drop", e => {
-  e.preventDefault();
-  dz.classList.remove("dragover");
-  Array.from(e.dataTransfer.files || []).forEach(processFile);
-});
-
-function processFile(file) {
-  const reader = new FileReader();
-  reader.onload = () => analyzeXmlContent(String(reader.result || ""), file.name);
-  reader.readAsText(file, "UTF-8");
-}
-
-function getText(parent, tag) {
-  const el = parent ? parent.getElementsByTagName(tag)[0] : null;
-  return el ? (el.textContent || "").trim() : "";
-}
-
-function applyFileResultToEmployer(emp, info, processedAt) {
-  emp.amount = Number(info.amount || 0);
-  if (info.month) emp.month = info.month;
-  if (info.kupot) emp.kupot = info.kupot;
-  emp.fileName = info.fileName || emp.fileName;
-  emp.lastChecked = processedAt || nowTime();
-  emp.fileState = info.valid ? "VALID" : "ERROR";
-  if (emp.status === "NO_FILE") {
-    emp.status = "CHECKED";
-  }
-}
-
-function analyzeXmlContent(xmlText, fileName, opts = {}) {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(xmlText, "text/xml");
-  const parseErr = doc.getElementsByTagName("parsererror")[0];
-  const analysisBox = document.getElementById("analysisBox");
-
-  if (parseErr) {
-    if (!opts.silent) {
-      analysisBox.innerHTML = `<div class="msg-err">שגיאת מבנה XML בקובץ ${escapeHtml(fileName)}.</div>`;
-      addAlert(`נכשלה בדיקת קובץ ${fileName} – XML לא תקין.`);
+    function getMissingMonths(emp) {
+      ensureEmployerMonths(emp);
+      return MONTHS.filter(m => emp.months[`2026-${m}`].status === "MISSING");
     }
-    return null;
-  }
 
-  const maasikIdRaw = getText(doc, "MISPAR-ZIHUY-MAASIK") || getText(doc, "MISPAR-ZIHUI-SHOLECH");
-  const maasikNameXml = getText(doc, "SHEM-MAASIK");
-  const matchedEmp = state.employers.find(e => normId(e.hp) && normId(e.hp) === normId(maasikIdRaw));
+    function toggleOnlyMissing() {
+      onlyMissingFilter = !onlyMissingFilter;
+      const btn = document.getElementById("onlyMissingBtn");
+      btn.classList.toggle("active-filter", onlyMissingFilter);
+      render();
+    }
 
-  const kupotNodes = Array.from(doc.getElementsByTagName("PirteiKupa"));
-  const kupaTotals = {};
-  const monthsSet = new Set();
-  const errors = [];
-  const warnings = [];
-  let calculatedSum = 0;
-  let workersCount = 0;
-
-  if (!normId(maasikIdRaw)) errors.push("חסר מזהה מעסיק / ח.פ. בקובץ.");
-  if (!matchedEmp) errors.push(`מזהה המעסיק (${maasikIdRaw || "ריק"}) לא נמצא ברשימת המעסיקים שלך.`);
-  if (kupotNodes.length === 0) errors.push("לא נמצאו רשומות PirteiKupa בקובץ.");
-
-  kupotNodes.forEach(kNode => {
-    const kupaName = getText(kNode, "SHEM-KUPA-ETZEL-MAASIK") || "קופה ללא שם";
-    let kupaSum = 0;
-    const workers = Array.from(kNode.getElementsByTagName("PirteiOved"));
-    workersCount += workers.length;
-
-    workers.forEach(wNode => {
-      const idNum = getText(wNode, "MISPAR-MEZAHE");
-      const first = getText(wNode, "SHEM-PRATI").trim();
-      const last = getText(wNode, "SHEM-MISHPACHA").trim();
-      if (!/^\d{5,10}$/.test(idNum.replace(/\D/g, ""))) {
-        errors.push(`מספר מזהה לא תקין לעובד ${first} ${last} (${idNum || "ריק"}).`);
-      }
-      const chodesh = getText(wNode, "CHODESH-MASKORET");
-      if (chodesh) monthsSet.add(chodesh.slice(0, 7));
-
-      const splits = Array.from(wNode.getElementsByTagName("PizulHafrashotOvedBeKupa"));
-      splits.forEach(sp => {
-        const val = parseFloat(getText(sp, "SCHUM-HAFRASHA")) || 0;
-        kupaSum += val;
-        calculatedSum += val;
+    function cycleMonthStatus(empId, m) {
+      const emp = state.employers.find(e => e.id === empId);
+      if (!emp) return;
+      ensureEmployerMonths(emp);
+      const key = `2026-${m}`;
+      const curr = emp.months[key].status || "PENDING";
+      const next = STATUS_ORDER[(STATUS_ORDER.indexOf(curr) + 1) % STATUS_ORDER.length];
+      emp.months[key].status = next;
+      state.alerts.unshift({
+        time: nowTime(),
+        text: `${emp.name} — חודש ${m}/2026 עודכן ל-${STATUS_ICON[next]} (${next})`
       });
-    });
-
-    kupaTotals[kupaName] = (kupaTotals[kupaName] || 0) + kupaSum;
-  });
-
-  const sgiraSum = parseFloat(getText(doc, "SACH-HAFRASHOT-BAKOVETZ")) || 0;
-  const kolelSum = parseFloat(getText(doc, "SCHUM-HAFKADA-KOLEL")) || 0;
-  if (calculatedSum <= 0) errors.push("סכום ההפרשות המחושב בקובץ הוא 0.00 ₪.");
-  if (sgiraSum > 0 && Math.abs(sgiraSum - calculatedSum) > 0.02) {
-    errors.push(`אי-התאמה בין הסכום המחושב (${calculatedSum.toFixed(2)} ₪) לסיכום הקובץ (${sgiraSum.toFixed(2)} ₪).`);
-  }
-  if (kolelSum === 0 && calculatedSum > 0) {
-    warnings.push("שדה SCHUM-HAFKADA-KOLEL מופיע כ-0 בקובץ; הסכום לחיוב חושב מתוך פירוט ההפרשות לעובדים.");
-  }
-
-  const kupotStr = Object.entries(kupaTotals).map(([k, v]) => `${k}: ${v.toFixed(2)} ₪`).join(" | ");
-  const monthStr = Array.from(monthsSet).join(", ") || "לא צוין";
-
-  if (!opts.silent) {
-    let html = `<div class="msg-ok"><strong>קובץ:</strong> ${escapeHtml(fileName)} | <strong>מעסיק מזוהה:</strong> ${escapeHtml(matchedEmp ? matchedEmp.name : (maasikNameXml || "לא מזוהה"))} (${escapeHtml(maasikIdRaw)})</div>`;
-    html += `<div class="msg-ok"><strong>חודש משכורת:</strong> ${escapeHtml(monthStr)} | <strong>עובדים:</strong> ${workersCount} | <strong>סה"כ לחיוב:</strong> <strong>${calculatedSum.toFixed(2)} ₪</strong><br><span class="sub">${escapeHtml(kupotStr)}</span></div>`;
-    errors.forEach(err => { html += `<div class="msg-err">שגיאה: ${escapeHtml(err)}</div>`; });
-    warnings.forEach(w => { html += `<div class="msg-warn">הערה: ${escapeHtml(w)}</div>`; });
-    if (errors.length === 0) {
-      html += `<div class="msg-ok">הקובץ עבר בדיקת תקינות ראשונית ומוכן לעבודה.</div>`;
+      state.alerts = state.alerts.slice(0, 40);
+      render();
+      saveCloudState(true);
     }
-    analysisBox.innerHTML = html;
-  }
 
-  if (matchedEmp) {
-    selectedEmployerId = matchedEmp.id;
-    applyFileResultToEmployer(matchedEmp, {
-      valid: errors.length === 0,
-      amount: Number(calculatedSum.toFixed(2)),
-      month: monthStr,
-      kupot: Object.keys(kupaTotals).join(", "),
-      fileName
-    }, opts.processedAt);
-    if (!opts.silent) {
-      saveState();
-      renderTable();
-      buildWaMessage(matchedEmp, calculatedSum, kupotStr, monthStr);
-      addAlert(`התקבל קובץ ${fileName} עבור ${matchedEmp.name} (${calculatedSum.toFixed(2)} ₪) – נבדק והוכנה הודעת וואטסאפ.`);
+    function markAllMissingAsSent(empId) {
+      const emp = state.employers.find(e => e.id === empId);
+      if (!emp) return;
+      const miss = getMissingMonths(emp);
+      if (miss.length === 0) {
+        alert(`אין חודשים חסרים לסימון עבור ${emp.name}.`);
+        return;
+      }
+      miss.forEach(m => {
+        emp.months[`2026-${m}`].status = "SENT";
+        emp.months[`2026-${m}`].sentAt = new Date().toISOString();
+      });
+      state.alerts.unshift({
+        time: nowTime(),
+        text: `${emp.name} — כל החודשים החסרים (${miss.join(", ")}) סומנו כשודרו ✓`
+      });
+      state.alerts = state.alerts.slice(0, 40);
+      render();
+      saveCloudState(true);
     }
-    return matchedEmp;
-  }
 
-  if (!opts.silent) {
-    addAlert(`נקרא קובץ ${fileName} אך מזהה ${maasikIdRaw} לא שויך למעסיק ברשימה.`);
-  }
-  return null;
-}
+    function resetEmployerMonths(empId) {
+      const emp = state.employers.find(e => e.id === empId);
+      if (!emp) return;
+      if (!confirm(`לאפס את חודשי 2026 של "${emp.name}" לנתוני הבסיס?`)) return;
+      emp.months = buildMonthsForEmployer(emp.name);
+      state.alerts.unshift({
+        time: nowTime(),
+        text: `${emp.name} — חודשי 2026 אופסו לנתוני הבסיס.`
+      });
+      state.alerts = state.alerts.slice(0, 40);
+      render();
+      saveCloudState(true);
+    }
 
-function copyWaAndMark() {
-  const ta = document.getElementById("waMessage");
-  if (!ta.value.trim()) return;
-  navigator.clipboard?.writeText(ta.value);
-  const emp = state.employers.find(x => x.id === selectedEmployerId);
-  if (emp) {
-    emp.status = "SENT_REQ";
-    saveState();
-    renderTable();
-    addAlert(`הועתקה הודעת וואטסאפ למעסיק ${emp.name} וסומן "נשלחה דרישת העברה".`);
-  }
-}
+    function copyMissingMessage(empId) {
+      const emp = state.employers.find(e => e.id === empId);
+      if (!emp) return;
+      const miss = getMissingMonths(emp);
+      const msg = miss.length
+        ? `שלום, עבור ${emp.name} חסרים קבצי דיווח פנסיוני לשנת 2026 בחודשים: ${miss.join(", ")}. נשמח לקבלם בהקדם.`
+        : `עבור ${emp.name} אין חודשים מסומנים כחסרים לשנת 2026.`;
+      navigator.clipboard?.writeText(msg);
+      alert(msg + "\n\n(הועתק ללוח)");
+    }
 
-function openWhatsApp() {
-  const emp = state.employers.find(x => x.id === selectedEmployerId);
-  const text = encodeURIComponent(document.getElementById("waMessage").value || "");
-  const cleanPhone = (emp?.phone || "").replace(/\D/g, "").replace(/^0/, "972");
-  const url = cleanPhone ? `https://wa.me/${cleanPhone}?text=${text}` : `https://wa.me/?text=${text}`;
-  window.open(url, "_blank");
-}
+    function render() {
+      const tbody = document.getElementById("matrixBody");
+      tbody.innerHTML = "";
 
-function exportData() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "pension-ops-backup.json";
-  a.click();
-}
+      const list = state.employers.filter(emp => {
+        if (!onlyMissingFilter) return true;
+        return getMissingMonths(emp).length > 0;
+      });
 
-function importData(e) {
-  const f = e.target.files?.[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      state = normalizeStateObj(JSON.parse(r.result));
-      saveState();
-      renderTable();
-      renderAlerts();
-      addAlert("שוחזר גיבוי נתונים בהצלחה.");
-    } catch { alert("קובץ גיבוי לא תקין"); }
-  };
-  r.readAsText(f, "UTF-8");
-}
+      let employersWithMissing = 0;
+      let totalMissingCells = 0;
+      state.employers.forEach(emp => {
+        const mList = getMissingMonths(emp);
+        if (mList.length > 0) employersWithMissing++;
+        totalMissingCells += mList.length;
+      });
 
-function resetDemo() {
-  if (!confirm("לאפס את כל הנתונים והסטטוסים ל-21 המעסיקים המקוריים?")) return;
-  localStorage.removeItem(STORAGE_KEY);
-  state = loadState();
-  saveState();
-  renderTable();
-  renderAlerts();
-}
+      document.getElementById("summaryCounts").textContent =
+        `מוצגים: ${list.length} מתוך ${state.employers.length} מעסיקים | מעסיקים עם חוסרים: ${employersWithMissing} | סה"כ חודשים חסרים: ${totalMissingCells}`;
 
-function escapeHtml(s) {
-  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-}
-function escapeAttr(s) {
-  return escapeHtml(s);
-}
+      list.forEach(emp => {
+        ensureEmployerMonths(emp);
+        const tr = document.createElement("tr");
 
-const savedGasUrl = localStorage.getItem(GAS_URL_KEY);
-if (!savedGasUrl) localStorage.setItem(GAS_URL_KEY, DEFAULT_GAS_URL);
-document.getElementById("gasUrlInput").value = savedGasUrl || DEFAULT_GAS_URL;
-renderTable();
-renderAlerts();
-if (state.employers[0]) selectEmployer(state.employers[0].id);
-pullCloudOnly();
-</script>
+        const tdName = document.createElement("td");
+        tdName.className = "emp-col";
+        tdName.textContent = emp.name;
+        tr.appendChild(tdName);
+
+        MONTHS.forEach(m => {
+          const td = document.createElement("td");
+          const cellData = emp.months[`2026-${m}`];
+          const st = cellData.status || "PENDING";
+          const span = document.createElement("span");
+          span.className = `m-cell m-${st}`;
+          span.textContent = STATUS_ICON[st] || "?";
+          span.title = `${emp.name} | ${m}/2026 | ${st}${cellData.amount ? " | " + cellData.amount + " ₪" : ""}`;
+          span.onclick = () => cycleMonthStatus(emp.id, m);
+          td.appendChild(span);
+          tr.appendChild(td);
+        });
+
+        const tdMiss = document.createElement("td");
+        const miss = getMissingMonths(emp);
+        if (miss.length === 0) {
+          tdMiss.innerHTML = `<span class="chip-ok">אין חוסרים ✓</span>`;
+        } else {
+          tdMiss.innerHTML = miss.map(m => `<span class="chip-miss">${m}</span>`).join("");
+        }
+        tr.appendChild(tdMiss);
+
+        const tdAct = document.createElement("td");
+        const group = document.createElement("div");
+        group.className = "act-group";
+
+        const btnSentAll = document.createElement("button");
+        btnSentAll.className = "btn-mini btn-sent-all";
+        btnSentAll.textContent = "סמן חוסרים ✓";
+        btnSentAll.onclick = () => markAllMissingAsSent(emp.id);
+
+        const btnCopy = document.createElement("button");
+        btnCopy.className = "btn-mini";
+        btnCopy.textContent = "העתק חוסרים";
+        btnCopy.onclick = () => copyMissingMessage(emp.id);
+
+        const btnReset = document.createElement("button");
+        btnReset.className = "btn-mini";
+        btnReset.textContent = "איפוס";
+        btnReset.onclick = () => resetEmployerMonths(emp.id);
+
+        group.appendChild(btnSentAll);
+        group.appendChild(btnCopy);
+        group.appendChild(btnReset);
+        tdAct.appendChild(group);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      });
+
+      const alertsBox = document.getElementById("alertsBox");
+      alertsBox.innerHTML = (state.alerts || []).slice(0, 10)
+        .map(a => `<div class="alert-item"><strong>[${a.time}]</strong> ${a.text}</div>`)
+        .join("") || `<div class="alert-item">אין עדכונים עדיין</div>`;
+    }
+
+    async function syncCloud(runMailPipeline) {
+      const url = document.getElementById("apiUrl").value.trim();
+      if (!url) return;
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = runMailPipeline ? "סורק מייל ומסנכרן ענן..." : "טוען נתונים מהענן...";
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const fullUrl = runMailPipeline ? url : `${url}${sep}skipPipeline=1`;
+        const res = await fetch(fullUrl);
+        const data = await res.json();
+        if (data && data.ok && data.cloudState && Array.isArray(data.cloudState.employers)) {
+          state = data.cloudState;
+          state.employers.forEach(ensureEmployerMonths);
+          statusEl.textContent = `סונכרן בהצלחה (${nowTime()})`;
+          render();
+        } else {
+          statusEl.textContent = "התקבלה תגובה ללא מצב ענן שמור — שומר מצב נוכחי לענן...";
+          await saveCloudState(true);
+        }
+      } catch (err) {
+        statusEl.textContent = "שגיאה בסנכרון: " + err.message;
+      }
+    }
+
+    async function saveCloudState(silent = false) {
+      const url = document.getElementById("apiUrl").value.trim();
+      if (!url) return;
+      const statusEl = document.getElementById("syncStatus");
+      if (!silent) statusEl.textContent = "שומר לענן...";
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ state })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (!silent) statusEl.textContent = `נשמר בענן (${nowTime()})`;
+        } else {
+          statusEl.textContent = "שגיאה בשמירה לענן";
+        }
+      } catch (err) {
+        statusEl.textContent = "שגיאת רשת בשמירה: " + err.message;
+      }
+    }
+
+    render();
+    syncCloud(false);
+  </script>
 </body>
 </html>
