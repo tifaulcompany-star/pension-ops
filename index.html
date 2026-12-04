@@ -484,7 +484,7 @@
         <div class="composer-grid">
           <div class="field-group">
             <label for="composerMonth">חודש</label>
-            <select id="composerMonth" onchange="refreshModalComposer(); updateQuickActionsPreview()">
+            <select id="composerMonth" onchange="refreshModalComposer(); updateQuickActionsPreview(); scheduleModalAutoSave()">
               <option value="1">חודש 1</option>
               <option value="2">חודש 2</option>
               <option value="3">חודש 3</option>
@@ -501,7 +501,7 @@
           </div>
           <div class="field-group">
             <label for="composerAmount">סכום להעברה (₪)</label>
-            <input type="text" id="composerAmount" placeholder="למשל: 4,250" oninput="refreshModalComposer(); updateQuickActionsPreview()" />
+            <input type="text" id="composerAmount" placeholder="למשל: 4,250" oninput="refreshModalComposer(); updateQuickActionsPreview(); scheduleModalAutoSave()" />
           </div>
         </div>
         <textarea id="composerMessage" class="draft-msg"></textarea>
@@ -1191,7 +1191,7 @@
       reader.onload = () => {
         const text = String(reader.result || "");
         const combined = `${file.name}\n${text}`;
-        const matchedEmp = employers.find(e => combined.includes(e.name));
+        const matchedEmp = employers.find(e => e.name && combined.includes(e.name));
         const primaryMonth = extractPrimaryMonthFromFile(combined);
         const amountStr = extractAmountFromText(combined);
 
@@ -1212,7 +1212,7 @@
           if (primaryMonth) matchedEmp.lastFileMonth = primaryMonth;
           if (amountStr) matchedEmp.lastFileAmount = amountStr;
           matchedEmp.updatedAt = Date.now();
-          saveAll(false, false);
+          saveAll(false, true);
         }
 
         filePreview.style.display = "block";
