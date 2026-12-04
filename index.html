@@ -8,22 +8,23 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px;
+      padding: 18px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
       background: #f1f5f9;
       color: #0f172a;
+      -webkit-tap-highlight-color: rgba(29, 78, 216, 0.12);
     }
     .app {
       max-width: 1280px;
       margin: 0 auto;
       display: grid;
-      gap: 18px;
+      gap: 16px;
     }
     .card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .header-row {
@@ -34,11 +35,11 @@
       gap: 12px;
     }
     h1 { margin: 0; font-size: 22px; }
-    .subtitle { margin: 4px 0 0; color: #475569; font-size: 14px; }
+    .subtitle { margin: 4px 0 0; color: #475569; font-size: 14px; line-height: 1.45; }
     .grid-2 {
       display: grid;
       grid-template-columns: 1.3fr 1fr;
-      gap: 18px;
+      gap: 16px;
     }
     @media (max-width: 900px) {
       .grid-2 { grid-template-columns: 1fr; }
@@ -51,17 +52,19 @@
     }
     input, button {
       font-family: inherit;
-      font-size: 14px;
-      border-radius: 8px;
+      font-size: 15px;
+      border-radius: 9px;
     }
     input[type="text"], input[type="email"], input[type="tel"], input[type="search"] {
-      padding: 9px 12px;
+      padding: 10px 12px;
       border: 1px solid #cbd5e1;
       background: #fff;
-      min-width: 165px;
+      min-width: 160px;
+      flex: 1 1 170px;
     }
     button {
-      padding: 9px 14px;
+      padding: 10px 14px;
+      min-height: 42px;
       border: none;
       background: #1d4ed8;
       color: #fff;
@@ -75,11 +78,31 @@
     button.success:hover { background: #166534; }
     button.purple { background: #6d28d9; }
     button.purple:hover { background: #5b21b6; }
-    button.small { padding: 5px 10px; font-size: 12px; }
+    button.small { padding: 7px 11px; min-height: 36px; font-size: 13px; }
+    .quick-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      min-height: 38px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .quick-link-btn.green {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
     .dropzone {
       border: 2px dashed #94a3b8;
       border-radius: 10px;
-      padding: 18px;
+      padding: 16px;
       text-align: center;
       background: #f8fafc;
       transition: 0.15s ease;
@@ -102,6 +125,10 @@
       max-height: 150px;
       overflow: auto;
     }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -118,7 +145,7 @@
     tbody tr.emp-row:hover { background: #f8fafc; }
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -136,7 +163,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
       z-index: 1000;
     }
     .modal-backdrop.open { display: flex; }
@@ -145,9 +172,9 @@
       max-width: 720px;
       background: #ffffff;
       border-radius: 14px;
-      padding: 20px 22px;
+      padding: 18px 20px;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-      max-height: 90vh;
+      max-height: 92vh;
       overflow: auto;
     }
     .modal-box.wide {
@@ -167,17 +194,21 @@
     .close-btn {
       background: #e2e8f0;
       color: #0f172a;
-      padding: 6px 12px;
+      padding: 7px 12px;
+      min-height: 38px;
     }
     .close-btn:hover { background: #cbd5e1; }
     .contact-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    @media (max-width: 650px) {
-      .contact-grid { grid-template-columns: 1fr; }
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
     .field-group label {
       display: block;
@@ -196,12 +227,16 @@
       margin: 12px 0 16px;
     }
     .m-btn {
-      padding: 8px 10px;
+      padding: 10px 8px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border-radius: 9px;
       text-align: center;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
     .m-btn.sent {
@@ -230,6 +265,49 @@
     .report-table th, .report-table td {
       font-size: 13px;
       padding: 8px 10px;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 10px; }
+      .card { padding: 14px; border-radius: 10px; }
+      h1 { font-size: 19px; }
+      .header-row .form-row { width: 100%; }
+      .header-row .form-row button { flex: 1 1 auto; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .months-grid { grid-template-columns: repeat(3, 1fr); }
+
+      table, thead, tbody, tr, th, td { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr.emp-row {
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        background: #ffffff;
+      }
+      tbody tr.emp-row td {
+        border: none;
+        padding: 3px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      tbody tr.emp-row td:first-child {
+        display: none;
+      }
+      tbody tr.emp-row td[data-label]::before {
+        content: attr(data-label) ":";
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+      }
+      tbody tr.emp-row td:last-child {
+        padding-top: 8px;
+        margin-top: 4px;
+        border-top: 1px solid #f1f5f9;
+        justify-content: flex-end;
+      }
     }
 
     @media print {
@@ -262,12 +340,12 @@
       <div class="header-row">
         <div>
           <h1>מעקב שידורים פנסיוניים — 2026</h1>
-          <div class="subtitle">לחץ על שורת מעסיק לפתיחת חלון עם כל הנתונים, מייל וטלפון, הוספת מעסיקים, בדיקת קבצים וסנכרון "שודר" מהמייל.</div>
+          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, מייל וטלפון, הוספת מעסיקים, בדיקת קבצים ומסמך ריכוז להדפסה.</div>
         </div>
         <div class="form-row">
           <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
           <button class="success" onclick="syncFromCloud(false)">סנכרן מייל וענן עכשיו</button>
-          <button class="secondary" onclick="saveAll(true)">שמור מצב</button>
+          <button class="secondary" onclick="saveAll(true, true)">שמור מצב</button>
         </div>
       </div>
     </div>
@@ -287,7 +365,7 @@
       <div class="card">
         <h2 style="margin:0 0 10px; font-size:17px;">גרירה / בדיקת קובץ (XML / DAT / CSV / TXT)</h2>
         <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
-          <strong>גרור לכאן קובץ לבדיקה או לחץ לבחירה</strong>
+          <strong>גרור או בחר קובץ לבדיקה</strong>
           <span>מזהה אוטומטית חודשים / מעסיק בקובץ</span>
           <input type="file" id="fileInput" style="display:none" accept=".xml,.dat,.csv,.txt,.json" />
         </div>
@@ -298,22 +376,24 @@
     <div class="card">
       <div class="header-row" style="margin-bottom:12px;">
         <input type="search" id="searchBox" placeholder="חיפוש מעסיק, מייל או טלפון..." oninput="render()" />
-        <div class="status-bar" id="statusBar">מוכן — נטען מצב שמור.</div>
+        <div class="status-bar" id="statusBar">מוכן — מתעדכן בכניסה לאפליקציה.</div>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th style="width:50px;">#</th>
-            <th>שם מעסיק</th>
-            <th>מייל</th>
-            <th>מספר טלפון</th>
-            <th style="width:180px;">חוסר בדיווחים / סטטוס</th>
-            <th style="width:150px;">פרטים</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:50px;">#</th>
+              <th>שם מעסיק</th>
+              <th>מייל</th>
+              <th>מספר טלפון</th>
+              <th style="width:180px;">חוסר בדיווחים / סטטוס</th>
+              <th style="width:150px;">פרטים</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -323,25 +403,26 @@
         <h2 id="modalTitle">פרטי מעסיק</h2>
         <button class="close-btn" onclick="closeModal('empModal')">סגור ✕</button>
       </div>
-      <div id="modalSummary" style="margin-bottom:12px; font-size:14px;"></div>
+      <div id="modalSummary" style="margin-bottom:10px; font-size:14px;"></div>
+      <div id="modalQuickActions" class="quick-actions"></div>
 
       <div class="contact-grid">
         <div class="field-group">
           <label for="modalEmail">מייל</label>
-          <input type="email" id="modalEmail" placeholder="name@example.com" />
+          <input type="email" id="modalEmail" placeholder="name@example.com" oninput="updateQuickActionsPreview(); scheduleModalAutoSave()" />
         </div>
         <div class="field-group">
           <label for="modalPhone">מספר טלפון</label>
-          <input type="tel" id="modalPhone" placeholder="050-0000000" />
+          <input type="tel" id="modalPhone" placeholder="050-0000000" oninput="updateQuickActionsPreview(); scheduleModalAutoSave()" />
         </div>
       </div>
 
-      <div style="font-size:13px; color:#475569;">לחץ על חודש כדי להחליף בין <strong>שודר</strong> ל<strong>חסר</strong>:</div>
+      <div style="font-size:13px; color:#475569;">לחץ על חודש כדי להחליף בין <strong>שודר</strong> ל<strong>חסר</strong> (נשמר אוטומטית):</div>
       <div id="modalMonths" class="months-grid"></div>
       <div class="form-row" style="margin-top:10px;">
-        <input type="text" id="modalNote" placeholder="הערה / סטטוס שידור..." style="flex:1;" />
-        <button class="success" onclick="modalMarkAllSent()">סמן הכל כשודר</button>
-        <button onclick="saveModalChanges()">שמור שינויים</button>
+        <input type="text" id="modalNote" placeholder="הערה / סטטוס שידור..." style="flex:1;" oninput="scheduleModalAutoSave()" />
+        <button class="success" onclick="modalMarkAllSent(true)">סמן הכל כשודר</button>
+        <button onclick="saveModalChanges(true)">שמור וסגור</button>
       </div>
     </div>
   </div>
@@ -356,19 +437,21 @@
         </div>
       </div>
       <div class="report-meta" id="reportMeta"></div>
-      <table class="report-table">
-        <thead>
-          <tr>
-            <th style="width:45px;">#</th>
-            <th>מעסיק</th>
-            <th>מייל / טלפון</th>
-            <th>חודשים ששודרו</th>
-            <th>חודשים שלא שודרו / סטטוס</th>
-            <th>הערות</th>
-          </tr>
-        </thead>
-        <tbody id="reportTbody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th style="width:45px;">#</th>
+              <th>מעסיק</th>
+              <th>מייל / טלפון</th>
+              <th>חודשים ששודרו</th>
+              <th>חודשים שלא שודרו / סטטוס</th>
+              <th>הערות</th>
+            </tr>
+          </thead>
+          <tbody id="reportTbody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -413,7 +496,8 @@
         phone: String(emp.phone || "").trim(),
         missing: missingArr,
         check: Boolean(emp.check),
-        note: String(emp.note || "")
+        note: String(emp.note || ""),
+        updatedAt: Number(emp.updatedAt) || 0
       };
     }
 
@@ -433,17 +517,31 @@
     let employers = loadInitialState();
     let activeModalId = null;
     let draftMissing = [];
+    let modalSaveTimer = null;
+    let isSyncing = false;
 
-    function saveAll(showMsg = false) {
+    function pushCloudNow() {
+      if (!WEB_APP_URL) return;
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cloudState: {
+            employers,
+            lastUpdated: Date.now()
+          }
+        })
+      }).catch(() => {});
+    }
+
+    function saveAll(showMsg = false, pushToCloud = true) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(employers));
-      if (showMsg) setStatus("נשמר בהצלחה בדפדפן.");
-      if (WEB_APP_URL) {
-        fetch(WEB_APP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cloudState: { employers } })
-        }).catch(() => {});
+      if (pushToCloud) {
+        pushCloudNow();
+      }
+      if (showMsg) {
+        setStatus(`נשמר וסונכרן לענן (${new Date().toLocaleTimeString("he-IL")}).`);
       }
     }
 
@@ -474,14 +572,38 @@
       const phone = (phoneEl.value || "").trim();
       const missing = parseMissingInput(missEl.value);
       const nextId = employers.reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
-      employers.push({ id: nextId, name, email, phone, missing, check: false, note: "" });
+      employers.push({
+        id: nextId,
+        name,
+        email,
+        phone,
+        missing,
+        check: false,
+        note: "",
+        updatedAt: Date.now()
+      });
       nameEl.value = "";
       emailEl.value = "";
       phoneEl.value = "";
       missEl.value = "";
-      saveAll(false);
+      saveAll(false, true);
       render();
-      setStatus(`המעסיק "${name}" נוסף בהצלחה.`);
+      setStatus(`המעסיק "${name}" נוסף ונשמר לענן.`);
+    }
+
+    function updateQuickActionsPreview() {
+      const email = (document.getElementById("modalEmail").value || "").trim();
+      const phone = (document.getElementById("modalPhone").value || "").trim();
+      const cleanPhone = phone.replace(/[^\d+]/g, "");
+      const box = document.getElementById("modalQuickActions");
+      const buttons = [];
+      if (cleanPhone) {
+        buttons.push(`<a class="quick-link-btn green" href="tel:${escAttr(cleanPhone)}">📞 חייג (${escHtml(phone)})</a>`);
+      }
+      if (email) {
+        buttons.push(`<a class="quick-link-btn" href="mailto:${escAttr(email)}">✉️ שלח מייל</a>`);
+      }
+      box.innerHTML = buttons.join("");
     }
 
     function openEmployerModal(empId) {
@@ -493,6 +615,7 @@
       document.getElementById("modalEmail").value = emp.email || "";
       document.getElementById("modalPhone").value = emp.phone || "";
       document.getElementById("modalNote").value = emp.note || "";
+      updateQuickActionsPreview();
       renderModalMonths(emp);
       document.getElementById("empModal").classList.add("open");
     }
@@ -516,6 +639,28 @@
       }).join("");
     }
 
+    function applyDraftToEmployer(emp, shouldRenderTable = true) {
+      if (!emp) return;
+      emp.email = (document.getElementById("modalEmail").value || "").trim();
+      emp.phone = (document.getElementById("modalPhone").value || "").trim();
+      emp.missing = [...draftMissing];
+      emp.check = emp.missing.length === 0 ? false : emp.check;
+      emp.note = (document.getElementById("modalNote").value || "").trim();
+      emp.updatedAt = Date.now();
+      saveAll(false, true);
+      if (shouldRenderTable) render();
+    }
+
+    function scheduleModalAutoSave() {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      clearTimeout(modalSaveTimer);
+      modalSaveTimer = setTimeout(() => {
+        applyDraftToEmployer(emp, true);
+        setStatus(`נשמר עבור "${emp.name}".`);
+      }, 350);
+    }
+
     function toggleDraftMonth(m) {
       const emp = employers.find(e => e.id === activeModalId);
       if (!emp) return;
@@ -527,27 +672,27 @@
         draftMissing.sort((a, b) => a - b);
       }
       renderModalMonths(emp);
+      applyDraftToEmployer(emp, true);
+      setStatus(`חודש ${m} עודכן ונשמר עבור "${emp.name}".`);
     }
 
-    function modalMarkAllSent() {
+    function modalMarkAllSent(keepOpen = true) {
       const emp = employers.find(e => e.id === activeModalId);
       if (!emp) return;
       draftMissing = [];
       renderModalMonths(emp);
+      applyDraftToEmployer(emp, true);
+      setStatus(`כל החודשים של "${emp.name}" סומנו כשודר ונשמרו.`);
+      if (!keepOpen) closeModal("empModal");
     }
 
-    function saveModalChanges() {
+    function saveModalChanges(shouldClose = true) {
+      clearTimeout(modalSaveTimer);
       const emp = employers.find(e => e.id === activeModalId);
       if (!emp) return;
-      emp.email = (document.getElementById("modalEmail").value || "").trim();
-      emp.phone = (document.getElementById("modalPhone").value || "").trim();
-      emp.missing = [...draftMissing];
-      emp.check = emp.missing.length === 0 ? false : emp.check;
-      emp.note = (document.getElementById("modalNote").value || "").trim();
-      saveAll(false);
-      render();
-      closeModal("empModal");
-      setStatus(`הנתונים של "${emp.name}" עודכנו.`);
+      applyDraftToEmployer(emp, true);
+      if (shouldClose) closeModal("empModal");
+      setStatus(`הנתונים של "${emp.name}" נשמרו בענן.`);
     }
 
     function openSummaryReport() {
@@ -633,11 +778,11 @@
         tr.className = "emp-row";
         tr.onclick = () => openEmployerModal(emp.id);
         tr.innerHTML = `
-          <td>${emp.id}</td>
-          <td><strong>${escHtml(emp.name)}</strong></td>
-          <td>${emp.email ? escHtml(emp.email) : '<span class="muted">—</span>'}</td>
-          <td>${emp.phone ? escHtml(emp.phone) : '<span class="muted">—</span>'}</td>
-          <td>${stateBadge}</td>
+          <td data-label="#">${emp.id}</td>
+          <td data-label="מעסיק"><strong>${escHtml(emp.name)}</strong></td>
+          <td data-label="מייל">${emp.email ? escHtml(emp.email) : '<span class="muted">—</span>'}</td>
+          <td data-label="טלפון">${emp.phone ? escHtml(emp.phone) : '<span class="muted">—</span>'}</td>
+          <td data-label="סטטוס">${stateBadge}</td>
           <td><button class="small secondary" onclick="event.stopPropagation(); openEmployerModal(${emp.id})">פתח חלון נתונים</button></td>
         `;
         tbody.appendChild(tr);
@@ -652,39 +797,113 @@
         .replace(/"/g, "&quot;");
     }
 
+    function escAttr(str) {
+      return escHtml(str).replace(/'/g, "&#39;");
+    }
+
     async function syncFromCloud(silent = false) {
-      if (!WEB_APP_URL) {
-        if (!silent) setStatus("מוצגים הנתונים השמורים במערכת.");
+      if (!WEB_APP_URL || isSyncing) {
+        if (!silent && !WEB_APP_URL) setStatus("מוצגים הנתונים השמורים במערכת.");
         return;
       }
+      isSyncing = true;
       try {
         if (!silent) setStatus("מסנכרן מול השרת והמייל...");
-        const resp = await fetch(WEB_APP_URL);
+        const sep = WEB_APP_URL.includes("?") ? "&" : "?";
+        const resp = await fetch(`${WEB_APP_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
         const data = await resp.json();
+
         if (data && data.cloudState && Array.isArray(data.cloudState.employers)) {
+          let changed = false;
+
           for (const remoteEmp of data.cloudState.employers) {
-            const localEmp = employers.find(e => e.name === remoteEmp.name);
-            if (!localEmp) continue;
-            if (remoteEmp.email && !localEmp.email) localEmp.email = remoteEmp.email;
-            if (remoteEmp.phone && !localEmp.phone) localEmp.phone = remoteEmp.phone;
+            if (!remoteEmp || !remoteEmp.name) continue;
+            let localEmp = employers.find(e => e.name === remoteEmp.name);
+
+            if (!localEmp) {
+              const nextId = employers.reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
+              const remoteMissing = Array.isArray(remoteEmp.missing)
+                ? [...new Set(remoteEmp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
+                : [];
+              localEmp = normalizeEmployer({
+                id: remoteEmp.id || nextId,
+                name: remoteEmp.name,
+                email: remoteEmp.email || "",
+                phone: remoteEmp.phone || "",
+                missing: remoteMissing,
+                check: Boolean(remoteEmp.check),
+                note: remoteEmp.note || "",
+                updatedAt: remoteEmp.updatedAt || Date.now()
+              }, employers.length);
+              employers.push(localEmp);
+              changed = true;
+            } else {
+              const remoteTs = Number(remoteEmp.updatedAt) || 0;
+              const localTs = Number(localEmp.updatedAt) || 0;
+
+              if (remoteTs > localTs) {
+                if (typeof remoteEmp.email === "string" && remoteEmp.email !== localEmp.email) {
+                  localEmp.email = remoteEmp.email;
+                  changed = true;
+                }
+                if (typeof remoteEmp.phone === "string" && remoteEmp.phone !== localEmp.phone) {
+                  localEmp.phone = remoteEmp.phone;
+                  changed = true;
+                }
+                if (typeof remoteEmp.note === "string" && remoteEmp.note !== localEmp.note) {
+                  localEmp.note = remoteEmp.note;
+                  changed = true;
+                }
+                if (Array.isArray(remoteEmp.missing)) {
+                  const normRemMiss = [...new Set(remoteEmp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
+                  if (JSON.stringify(normRemMiss) !== JSON.stringify(localEmp.missing)) {
+                    localEmp.missing = normRemMiss;
+                    changed = true;
+                  }
+                }
+                if (typeof remoteEmp.check === "boolean" && remoteEmp.check !== localEmp.check) {
+                  localEmp.check = remoteEmp.check;
+                  changed = true;
+                }
+                localEmp.updatedAt = remoteTs;
+              } else {
+                if (remoteEmp.email && !localEmp.email) {
+                  localEmp.email = remoteEmp.email;
+                  changed = true;
+                }
+                if (remoteEmp.phone && !localEmp.phone) {
+                  localEmp.phone = remoteEmp.phone;
+                  changed = true;
+                }
+              }
+            }
+
             if (remoteEmp.months && typeof remoteEmp.months === "object") {
               for (const [ym, info] of Object.entries(remoteEmp.months)) {
                 if (info && info.status === "SENT") {
                   const mNum = Number(ym.split("-")[1]);
-                  if (mNum >= 1 && mNum <= 12) {
+                  if (mNum >= 1 && mNum <= 12 && (localEmp.missing.includes(mNum) || localEmp.check)) {
                     localEmp.missing = localEmp.missing.filter(x => x !== mNum);
                     localEmp.check = false;
+                    localEmp.updatedAt = Math.max(Number(localEmp.updatedAt) || 0, Date.now());
+                    changed = true;
                   }
                 }
               }
             }
           }
-          saveAll(false);
-          render();
-          if (!silent) setStatus("הסנכרון הושלם.");
+
+          if (changed) {
+            saveAll(false, false);
+            render();
+          }
+
+          setStatus(`עודכן בכניסה (${new Date().toLocaleTimeString("he-IL")}).`);
         }
       } catch (err) {
         if (!silent) setStatus("לא ניתן למשוך כעת מהשרת — הנתונים המקומיים נשמרו.");
+      } finally {
+        isSyncing = false;
       }
     }
 
@@ -734,7 +953,7 @@
     }
 
     render();
-    syncFromCloud(true);
+    syncFromCloud(false);
   </script>
 </body>
 </html>
