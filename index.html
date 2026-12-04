@@ -141,11 +141,6 @@
       color: #ffffff;
       border-color: #dc2626;
     }
-    button.btn-seed {
-      background: #fef3c7;
-      color: #92400e;
-      border-color: #fde68a;
-    }
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -162,7 +157,6 @@
     .stat-label { font-size: 0.8rem; color: var(--muted); }
     .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
 
-    /* תיבת בדיקת קובץ XML/DAT */
     .checker-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -320,7 +314,6 @@
     }
     .activity-item:last-child { border-bottom: none; }
 
-    /* חלונות קופצים (Modal) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -430,7 +423,7 @@
   <div class="page">
     <div class="top-header">
       <h1>ניהול מעסיקים ודיווחים פנסיוניים — 2026</h1>
-      <div class="sync-badge" id="syncStatus">מוכן לעבודה</div>
+      <div class="sync-badge" id="syncStatus">נתוני טבלה טעונים</div>
     </div>
 
     <div class="toolbar">
@@ -439,11 +432,9 @@
       <button class="btn-primary" onclick="syncFromCloud(true)">סנכרן מייל וענן</button>
       <button onclick="syncFromCloud(false)">רענן</button>
       <button onclick="saveToCloud(false)">שמור שינויים</button>
-      <button class="btn-seed" onclick="applyTableSeedAndSave()">טען נתוני טבלה (2026) ושמור לענן</button>
       <input id="apiUrl" class="api-input" type="text" value="https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec" />
     </div>
 
-    <!-- הוספת מעסיק חדש -->
     <div class="add-emp-bar">
       <input id="newEmpName" class="add-input" type="text" placeholder="שם מעסיק חדש..." />
       <input id="newEmpHp" class="add-input hp-input" type="text" placeholder="ח.פ. / מזהה (אופציונלי)" />
@@ -454,7 +445,6 @@
 
     <div class="stats-row" id="statsRow"></div>
 
-    <!-- בדיקת קובץ XML / DAT -->
     <div class="checker-card">
       <div id="dropZone" class="drop-zone" onclick="document.getElementById('filePicker').click()">
         <div class="drop-title">גרור לכאן קובץ דיווח (XML / DAT) או לחץ לבחירה לבדיקה מיידית</div>
@@ -486,7 +476,6 @@
     </div>
   </div>
 
-  <!-- חלון גדול לצפייה ועריכת חודשים 01-12 -->
   <div class="modal-backdrop" id="monthsModal" onclick="handleBackdropClick(event, 'monthsModal')">
     <div class="modal-window" onclick="event.stopPropagation()">
       <div class="modal-head">
@@ -497,7 +486,7 @@
         <div class="modal-actions">
           <button class="btn-msg" onclick="openMessageModalForActive()">שלח הודעה למעסיק</button>
           <button onclick="markModalMissingSent()" style="background:#dcfce7;color:#166534;border-color:#86efac;">סמן חוסרים כשודרו ✓</button>
-          <button onclick="resetModalEmployer()">איפוס לבסיס</button>
+          <button onclick="resetModalEmployer()">איפוס לטבלה</button>
           <button class="btn-primary" onclick="closeMonthsModal()">סגור</button>
         </div>
       </div>
@@ -518,7 +507,6 @@
     </div>
   </div>
 
-  <!-- חלון שליחת הודעה למעסיק -->
   <div class="modal-backdrop" id="messageModal" onclick="handleBackdropClick(event, 'messageModal')">
     <div class="modal-window msg-window" onclick="event.stopPropagation()">
       <div class="modal-head">
@@ -553,42 +541,46 @@
       PENDING: "לבדיקה ?"
     };
 
-    const INITIAL_MISSING_MAP = {
-      "אחים אבו עוביד": [2, 8, 9, 10, 11],
-      "אלויסאם": [11],
-      "אמיר מכבסה": [9, 10, 11],
-      "אס אם סי": [11],
-      "המאם אחמד": [3, 4, 5, 6, 7, 8, 9, 10, 11],
-      "והב רכבים": [11],
-      "ראאד חדאד": null,
-      "מ.פ פרזול": [],
-      "נגריית חשאן": [6, 8, 9, 10],
-      "מיכאל עבוד": [11],
-      "עלי עואבדי": [11],
-      "עליאן לביב": [11],
-      "סואעד פירות": [11],
-      "פקטורי 5": [11],
-      "תצוגת סונדוס": [11],
-      "דלק לימון": [11],
-      "רימון עבוד": null,
-      "פארמה פלוס": [11],
-      "עמית השקעות": [11],
-      "בונוס פיננסי": null,
-      "בית מרקחת אסראא": [11],
-      "רם סטופ": null
-    };
+    const TABLE_EMPLOYERS_DATA = [
+      { name: "אחים אבו עוביד", missing: [2, 8, 9, 10, 11], allSent: false },
+      { name: "אלויסאם", missing: [11], allSent: false },
+      { name: "אמיר מכבסה", missing: [9, 10, 11], allSent: false },
+      { name: "אס אם סי", missing: [11], allSent: false },
+      { name: "המאם אחמד", missing: [3, 4, 5, 6, 7, 8, 9, 10, 11], allSent: false },
+      { name: "והב רכבים", missing: [11], allSent: false },
+      { name: "ראאד חדאד", missing: null, allSent: false },
+      { name: "מ.פ פרזול", missing: [], allSent: true },
+      { name: "נגריית חשאן", missing: [6, 8, 9, 10], allSent: false },
+      { name: "מיכאל עבוד", missing: [11], allSent: false },
+      { name: "עלי עואבדי", missing: [11], allSent: false },
+      { name: "עליאן לביב", missing: [11], allSent: false },
+      { name: "סואעד פירות", missing: [11], allSent: false },
+      { name: "פקטורי 5", missing: [11], allSent: false },
+      { name: "תצוגת סונדוס", missing: [11], allSent: false },
+      { name: "דלק לימון", missing: [11], allSent: false },
+      { name: "רימון עבוד", missing: null, allSent: false },
+      { name: "פארמה פלוס", missing: [11], allSent: false },
+      { name: "עמית השקעות", missing: [11], allSent: false },
+      { name: "בונוס פיננסי", missing: null, allSent: false },
+      { name: "בית מרקחת אסראא", missing: [11], allSent: false },
+      { name: "רם סטופ", missing: null, allSent: false }
+    ];
 
-    function buildMonthsForName(name, defaultStatus = null) {
-      const missArr = defaultStatus !== null
-        ? null
-        : (Object.prototype.hasOwnProperty.call(INITIAL_MISSING_MAP, name) ? INITIAL_MISSING_MAP[name] : null);
+    function buildMonthsForEntry(entry, forceStatus = null) {
       const map = {};
       MONTHS.forEach(m => {
         const num = parseInt(m, 10);
-        let st = defaultStatus || "SENT";
-        if (defaultStatus === null) {
-          if (missArr === null) st = "PENDING";
-          else if (missArr.includes(num)) st = "MISSING";
+        let st = forceStatus || "SENT";
+        if (!forceStatus && entry) {
+          if (entry.allSent) {
+            st = "SENT";
+          } else if (!Array.isArray(entry.missing)) {
+            st = "PENDING";
+          } else if (entry.missing.includes(num)) {
+            st = "MISSING";
+          } else {
+            st = "SENT";
+          }
         }
         map[`2026-${m}`] = { status: st, amount: 0, fileName: "", sentNote: "" };
       });
@@ -596,17 +588,17 @@
     }
 
     function createInitialState() {
-      const employers = Object.keys(INITIAL_MISSING_MAP).map((name, idx) => ({
+      const employers = TABLE_EMPLOYERS_DATA.map((item, idx) => ({
         id: idx + 1,
-        name,
+        name: item.name,
         email: "",
         phone: "",
         hp: "",
-        months: buildMonthsForName(name)
+        months: buildMonthsForEntry(item)
       }));
       return {
         employers,
-        alerts: [{ time: nowTime(), text: "המערכת מוכנה עם חודשי החוסרים המעודכנים (2026)." }],
+        alerts: [{ time: nowTime(), text: "נטענו נתוני כל המעסיקים לפי הטבלה (2026)." }],
         updatedAt: new Date().toISOString()
       };
     }
@@ -622,10 +614,11 @@
     }
 
     function ensureMonths(emp) {
+      if (!emp || typeof emp !== "object") return;
       if (!emp.months || typeof emp.months !== "object") emp.months = {};
       MONTHS.forEach(m => {
         const k = `2026-${m}`;
-        if (!emp.months[k]) {
+        if (!emp.months[k] || typeof emp.months[k] !== "object") {
           emp.months[k] = { status: "PENDING", amount: 0, fileName: "", sentNote: "" };
         }
       });
@@ -634,33 +627,6 @@
     function getMissingMonths(emp) {
       ensureMonths(emp);
       return MONTHS.filter(m => emp.months[`2026-${m}`].status === "MISSING");
-    }
-
-    async function applyTableSeedAndSave() {
-      Object.entries(INITIAL_MISSING_MAP).forEach(([name, missArr]) => {
-        const existing = state.employers.find(e => e.name === name);
-        if (existing) {
-          existing.months = buildMonthsForName(name);
-        } else {
-          const maxId = state.employers.reduce((acc, e) => Math.max(acc, e.id || 0), 0);
-          state.employers.push({
-            id: maxId + 1,
-            name,
-            email: "",
-            phone: "",
-            hp: "",
-            months: buildMonthsForName(name)
-          });
-        }
-      });
-      state.alerts.unshift({
-        time: nowTime(),
-        text: "נטענו ונשמרו בענן חודשי החוסרים המעודכנים מהטבלה (2026)."
-      });
-      state.alerts = state.alerts.slice(0, 40);
-      renderEmployers();
-      if (activeModalEmployerId) renderModalContent();
-      await saveToCloud(false);
     }
 
     function addNewEmployer() {
@@ -683,7 +649,7 @@
         hp: (hpEl.value || "").replace(/\D/g, ""),
         email: (emailEl.value || "").trim(),
         phone: (phoneEl.value || "").trim(),
-        months: buildMonthsForName(name, "PENDING")
+        months: buildMonthsForEntry(null, "PENDING")
       };
 
       state.employers.unshift(newEmp);
@@ -703,7 +669,6 @@
       saveToCloud(false);
     }
 
-    // מאזיני גרירה לקובץ
     const dropZone = document.getElementById("dropZone");
     ["dragenter", "dragover"].forEach(evName => {
       dropZone.addEventListener(evName, e => {
@@ -950,7 +915,7 @@
         if (miss.length > 0) {
           tdMiss.innerHTML = miss.map(m => `<span class="miss-pill">${m}</span>`).join("");
         } else if (allPend) {
-          tdMiss.innerHTML = `<span class="pend-pill">לא הוגדר</span>`;
+          tdMiss.innerHTML = `<span class="pend-pill">לבדיקה ?</span>`;
         } else {
           tdMiss.innerHTML = `<span class="ok-pill">הכל משודר ✓</span>`;
         }
@@ -1132,11 +1097,11 @@
     function resetModalEmployer() {
       const emp = state.employers.find(e => e.id === activeModalEmployerId);
       if (!emp) return;
-      if (!confirm(`לאפס את כל חודשי 2026 של "${emp.name}" לנתוני הטבלה?`)) return;
-      emp.months = buildMonthsForName(emp.name);
+      const entry = TABLE_EMPLOYERS_DATA.find(x => x.name === emp.name) || null;
+      emp.months = buildMonthsForEntry(entry);
       state.alerts.unshift({
         time: nowTime(),
-        text: `${emp.name} — חודשי 2026 אופסו לנתוני הטבלה.`
+        text: `${emp.name} — חודשי 2026 אופסו לטבלה.`
       });
       state.alerts = state.alerts.slice(0, 40);
       renderModalContent();
@@ -1207,7 +1172,7 @@
         const sep = url.includes("?") ? "&" : "?";
         const res = await fetch(runPipeline ? url : `${url}${sep}skipPipeline=1`);
         const data = await res.json();
-        if (data && data.ok && data.cloudState && Array.isArray(data.cloudState.employers)) {
+        if (data && data.ok && data.cloudState && Array.isArray(data.cloudState.employers) && data.cloudState.employers.length > 0) {
           state = data.cloudState;
           state.employers.forEach(ensureMonths);
           renderEmployers();
@@ -1215,7 +1180,7 @@
           badge.textContent = `מסונכרן (${nowTime()})`;
         } else {
           await saveToCloud(true);
-          badge.textContent = `סונכרן (${nowTime()})`;
+          badge.textContent = `נשמר (${nowTime()})`;
         }
       } catch (err) {
         badge.textContent = "שגיאה: " + err.message;
@@ -1236,7 +1201,6 @@
     }
 
     renderEmployers();
-    syncFromCloud(false);
   </script>
 </body>
 </html>
