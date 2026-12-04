@@ -71,9 +71,21 @@
       gap: 8px;
       align-items: center;
       box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .add-emp-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      box-shadow: var(--shadow);
       margin-bottom: 14px;
     }
-    input, select, button {
+    input, select, textarea, button {
       font-family: inherit;
       font-size: 0.9rem;
       border-radius: 10px;
@@ -82,7 +94,7 @@
       background: var(--surface);
       color: var(--text);
     }
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
     }
@@ -97,6 +109,16 @@
       color: var(--muted);
       background: var(--surface-soft);
     }
+    .add-input {
+      min-width: 150px;
+      flex: 1;
+    }
+    .add-input.hp-input {
+      max-width: 150px;
+    }
+    .add-input.phone-input {
+      max-width: 155px;
+    }
     button {
       cursor: pointer;
       font-weight: 600;
@@ -109,6 +131,11 @@
       border-color: var(--primary);
     }
     button.btn-primary:hover { background: var(--primary-hover); }
+    button.btn-wa {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
     button.btn-filter-active {
       background: #dc2626;
       color: #ffffff;
@@ -129,6 +156,57 @@
     }
     .stat-label { font-size: 0.8rem; color: var(--muted); }
     .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+
+    /* תיבת בדיקת קובץ XML/DAT */
+    .checker-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .drop-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .drop-zone.dragover {
+      border-color: var(--primary);
+      background: #e0f2fe;
+    }
+    .drop-title { font-weight: 700; font-size: 0.92rem; }
+    .drop-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .check-result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      display: none;
+    }
+    .check-result.show { display: block; }
+    .check-ok { border-color: #86efac; background: #f0fdf4; }
+    .check-err { border-color: #fca5a5; background: #fef2f2; }
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .check-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
     .main-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -139,7 +217,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 820px;
+      min-width: 920px;
     }
     th, td {
       padding: 12px 14px;
@@ -156,9 +234,10 @@
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #fafcff; }
     .emp-title { font-weight: 700; font-size: 0.96rem; }
+    .emp-hp-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
     .contact-input {
       width: 100%;
-      min-width: 145px;
+      min-width: 135px;
       padding: 6px 9px;
       font-size: 0.85rem;
       border-radius: 8px;
@@ -192,17 +271,30 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
     .btn-open-months {
       background: #e0f2fe;
       color: #0369a1;
       border-color: #bae6fd;
-      padding: 7px 12px;
-      font-size: 0.84rem;
+      padding: 7px 11px;
+      font-size: 0.82rem;
       border-radius: 8px;
     }
-    .btn-open-months:hover {
-      background: #bae6fd;
+    .btn-open-months:hover { background: #bae6fd; }
+    .btn-msg {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
     }
+    .btn-msg:hover { background: #dcfce7; }
+
     .activity-card {
       margin-top: 16px;
       background: var(--surface);
@@ -224,7 +316,7 @@
     }
     .activity-item:last-child { border-bottom: none; }
 
-    /* חלון גדול (Modal) לחודשים */
+    /* חלונות קופצים (Modal) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -248,6 +340,9 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+    .modal-window.msg-window {
+      max-width: 640px;
     }
     .modal-head {
       padding: 16px 20px;
@@ -311,6 +406,20 @@
       font-size: 0.82rem;
       border-radius: 8px;
     }
+    .msg-textarea {
+      width: 100%;
+      min-height: 150px;
+      line-height: 1.5;
+      background: var(--surface-soft);
+      margin-top: 8px;
+    }
+    .msg-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
   </style>
 </head>
 <body>
@@ -321,7 +430,7 @@
     </div>
 
     <div class="toolbar">
-      <input id="searchInput" class="search" type="text" placeholder="חיפוש לפי שם מעסיק, מייל או טלפון..." oninput="renderEmployers()" />
+      <input id="searchInput" class="search" type="text" placeholder="חיפוש לפי שם מעסיק, ח.פ., מייל או טלפון..." oninput="renderEmployers()" />
       <button id="missingFilterBtn" onclick="toggleMissingFilter()">רק עם חוסרים</button>
       <button class="btn-primary" onclick="syncFromCloud(true)">סנכרן מייל וענן</button>
       <button onclick="syncFromCloud(false)">רענן</button>
@@ -329,17 +438,37 @@
       <input id="apiUrl" class="api-input" type="text" value="https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec" />
     </div>
 
+    <!-- הוספת מעסיק חדש -->
+    <div class="add-emp-bar">
+      <input id="newEmpName" class="add-input" type="text" placeholder="שם מעסיק חדש..." />
+      <input id="newEmpHp" class="add-input hp-input" type="text" placeholder="ח.פ. / מזהה (אופציונלי)" />
+      <input id="newEmpEmail" class="add-input" type="email" placeholder="מייל מעסיק / רו״ח..." />
+      <input id="newEmpPhone" class="add-input phone-input" type="tel" placeholder="טלפון (050-0000000)" />
+      <button class="btn-primary" onclick="addNewEmployer()">+ הוסף מעסיק</button>
+    </div>
+
     <div class="stats-row" id="statsRow"></div>
+
+    <!-- בדיקת קובץ XML / DAT -->
+    <div class="checker-card">
+      <div id="dropZone" class="drop-zone" onclick="document.getElementById('filePicker').click()">
+        <div class="drop-title">גרור לכאן קובץ דיווח (XML / DAT) או לחץ לבחירה לבדיקה מיידית</div>
+        <div class="drop-sub">בודק תקינות XML, מזהה מעסיק וחודש משכורת, מחשב סכום ומאפשר לעדכן סטטוס או לשלוח הודעה</div>
+        <input id="filePicker" type="file" accept=".xml,.dat,.txt" style="display:none" onchange="handleFileInput(event)" />
+      </div>
+      <div id="checkResult" class="check-result"></div>
+    </div>
 
     <div class="main-card">
       <table>
         <thead>
           <tr>
             <th>שם מעסיק</th>
+            <th>ח.פ.</th>
             <th>מייל</th>
             <th>מספר טלפון</th>
             <th>חודשים חסרים (2026)</th>
-            <th>פירוט חודשים</th>
+            <th>פעולות</th>
           </tr>
         </thead>
         <tbody id="employersBody"></tbody>
@@ -353,7 +482,7 @@
   </div>
 
   <!-- חלון גדול לצפייה ועריכת חודשים 01-12 -->
-  <div class="modal-backdrop" id="monthsModal" onclick="handleBackdropClick(event)">
+  <div class="modal-backdrop" id="monthsModal" onclick="handleBackdropClick(event, 'monthsModal')">
     <div class="modal-window" onclick="event.stopPropagation()">
       <div class="modal-head">
         <div>
@@ -361,6 +490,7 @@
           <div class="modal-sub" id="modalSubtitle">ניתן לשנות סטטוס ידנית לכל חודש — השינוי נשמר לענן</div>
         </div>
         <div class="modal-actions">
+          <button class="btn-msg" onclick="openMessageModalForActive()">שלח הודעה למעסיק</button>
           <button onclick="markModalMissingSent()" style="background:#dcfce7;color:#166534;border-color:#86efac;">סמן חוסרים כשודרו ✓</button>
           <button onclick="resetModalEmployer()">איפוס לבסיס</button>
           <button class="btn-primary" onclick="closeMonthsModal()">סגור</button>
@@ -379,6 +509,31 @@
           </thead>
           <tbody id="modalMonthsBody"></tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון שליחת הודעה למעסיק -->
+  <div class="modal-backdrop" id="messageModal" onclick="handleBackdropClick(event, 'messageModal')">
+    <div class="modal-window msg-window" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h2 id="msgModalTitle">הודעה למעסיק</h2>
+          <div class="modal-sub" id="msgModalSubtitle">ניתן לערוך את ההודעה, להעתיק או לשלוח ישירות ב-WhatsApp</div>
+        </div>
+        <button onclick="closeMessageModal()">סגור</button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size:0.84rem;font-weight:700;color:var(--muted)">סוג הודעה:</label>
+        <select id="msgTemplateType" class="month-select" style="margin-right:6px" onchange="updateMessageTemplate()">
+          <option value="missing">דרישה לחודשים חסרים (2026)</option>
+          <option value="transfer">הנחיה להעברה בנקאית עבור דיווח תקין</option>
+        </select>
+        <textarea id="msgTextarea" class="msg-textarea"></textarea>
+        <div class="msg-footer">
+          <button onclick="copyMessageText()">העתק הודעה</button>
+          <button class="btn-wa" onclick="sendMessageWhatsApp()">שלח ב-WhatsApp</button>
+        </div>
       </div>
     </div>
   </div>
@@ -418,16 +573,18 @@
       "רם סטופ": null
     };
 
-    function buildMonthsForName(name) {
-      const missArr = Object.prototype.hasOwnProperty.call(INITIAL_MISSING_MAP, name)
-        ? INITIAL_MISSING_MAP[name]
-        : null;
+    function buildMonthsForName(name, defaultStatus = null) {
+      const missArr = defaultStatus !== null
+        ? null
+        : (Object.prototype.hasOwnProperty.call(INITIAL_MISSING_MAP, name) ? INITIAL_MISSING_MAP[name] : null);
       const map = {};
       MONTHS.forEach(m => {
         const num = parseInt(m, 10);
-        let st = "SENT";
-        if (missArr === null) st = "PENDING";
-        else if (missArr.includes(num)) st = "MISSING";
+        let st = defaultStatus || "SENT";
+        if (defaultStatus === null) {
+          if (missArr === null) st = "PENDING";
+          else if (missArr.includes(num)) st = "MISSING";
+        }
         map[`2026-${m}`] = { status: st, amount: 0, fileName: "", sentNote: "" };
       });
       return map;
@@ -444,7 +601,7 @@
       }));
       return {
         employers,
-        alerts: [{ time: nowTime(), text: "המערכת מוכנה — לחץ על 'חודשים (01–12)' לצפייה ועריכה לכל מעסיק." }],
+        alerts: [{ time: nowTime(), text: "המערכת מוכנה — כולל הוספת מעסיקים, בדיקת קבצים והודעות WhatsApp." }],
         updatedAt: new Date().toISOString()
       };
     }
@@ -452,6 +609,8 @@
     let state = createInitialState();
     let filterOnlyMissing = false;
     let activeModalEmployerId = null;
+    let activeMessageEmployerId = null;
+    let lastCheckedFile = null;
 
     function nowTime() {
       return new Date().toTimeString().slice(0, 5);
@@ -472,16 +631,208 @@
       return MONTHS.filter(m => emp.months[`2026-${m}`].status === "MISSING");
     }
 
+    function addNewEmployer() {
+      const nameEl = document.getElementById("newEmpName");
+      const hpEl = document.getElementById("newEmpHp");
+      const emailEl = document.getElementById("newEmpEmail");
+      const phoneEl = document.getElementById("newEmpPhone");
+
+      const name = (nameEl.value || "").trim();
+      if (!name) {
+        alert("נא להזין שם מעסיק.");
+        nameEl.focus();
+        return;
+      }
+
+      const maxId = state.employers.reduce((acc, e) => Math.max(acc, e.id || 0), 0);
+      const newEmp = {
+        id: maxId + 1,
+        name,
+        hp: (hpEl.value || "").replace(/\D/g, ""),
+        email: (emailEl.value || "").trim(),
+        phone: (phoneEl.value || "").trim(),
+        months: buildMonthsForName(name, "PENDING")
+      };
+
+      state.employers.unshift(newEmp);
+      state.alerts.unshift({
+        time: nowTime(),
+        text: `נוסף מעסיק חדש: ${newEmp.name}${newEmp.hp ? " (ח.פ. " + newEmp.hp + ")" : ""}`
+      });
+      state.alerts = state.alerts.slice(0, 40);
+
+      nameEl.value = "";
+      hpEl.value = "";
+      emailEl.value = "";
+      phoneEl.value = "";
+
+      renderEmployers();
+      if (lastCheckedFile) renderCheckResult();
+      saveToCloud(false);
+    }
+
+    // מאזיני גרירה לקובץ
+    const dropZone = document.getElementById("dropZone");
+    ["dragenter", "dragover"].forEach(evName => {
+      dropZone.addEventListener(evName, e => {
+        e.preventDefault();
+        dropZone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach(evName => {
+      dropZone.addEventListener(evName, e => {
+        e.preventDefault();
+        dropZone.classList.remove("dragover");
+      });
+    });
+    dropZone.addEventListener("drop", e => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) inspectPensionFile(file);
+    });
+
+    function handleFileInput(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (file) inspectPensionFile(file);
+      e.target.value = "";
+    }
+
+    function extractTagValue(xmlDoc, tagName) {
+      const nodes = xmlDoc.getElementsByTagName(tagName);
+      if (!nodes || nodes.length === 0) return "";
+      return (nodes[0].textContent || "").trim();
+    }
+
+    function normalizeMonthFromText(raw) {
+      if (!raw) return "";
+      const ym = String(raw).match(/(20\d{2})[-/](\d{1,2})/);
+      if (ym) return `${ym[1]}-${String(parseInt(ym[2], 10)).padStart(2, "0")}`;
+      const mOnly = String(raw).trim().match(/^(\d{1,2})$/);
+      if (mOnly) return `2026-${String(parseInt(mOnly[1], 10)).padStart(2, "0")}`;
+      return "";
+    }
+
+    function inspectPensionFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "");
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(text, "application/xml");
+        const parserErr = xmlDoc.getElementsByTagName("parsererror");
+        const errors = [];
+
+        if (parserErr && parserErr.length > 0) {
+          errors.push("מבנה XML לא תקין או קידוד שגוי.");
+        }
+
+        const hp = extractTagValue(xmlDoc, "MISPAR-ZIHUY-MAASIK") || extractTagValue(xmlDoc, "MISPAR-ZIHUI-SHOLECH");
+        const empNameRaw = extractTagValue(xmlDoc, "SHEM-MAASIK");
+        const chodeshRaw = extractTagValue(xmlDoc, "CHODESH-MASKORET");
+        const monthKey = normalizeMonthFromText(chodeshRaw);
+
+        const splits = Array.from(xmlDoc.getElementsByTagName("PizulHafrashotOvedBeKupa"));
+        let sum = 0;
+        splits.forEach(sp => {
+          const valNodes = sp.getElementsByTagName("SCHUM-HAFRASHA");
+          if (valNodes && valNodes[0]) sum += parseFloat(valNodes[0].textContent) || 0;
+        });
+
+        const workersCount = xmlDoc.getElementsByTagName("PirteiOved").length;
+        if (!hp.replace(/\D/g, "")) errors.push("לא זוהה מספר ח.פ / מזהה מעסיק.");
+        if (sum <= 0) errors.push("סכום ההפרשות המחושב הוא 0.00 ₪.");
+
+        const matchedEmp = state.employers.find(e => {
+          const cleanHp = (e.hp || "").replace(/\D/g, "");
+          if (hp && cleanHp && cleanHp === hp.replace(/\D/g, "")) return true;
+          if (empNameRaw && e.name && (e.name.includes(empNameRaw) || empNameRaw.includes(e.name))) return true;
+          return false;
+        });
+
+        lastCheckedFile = {
+          fileName: file.name,
+          valid: errors.length === 0,
+          hp,
+          empNameRaw,
+          monthKey: monthKey || "2026-11",
+          amount: Number(sum.toFixed(2)),
+          workersCount,
+          errors,
+          matchedEmpId: matchedEmp ? matchedEmp.id : (state.employers[0] ? state.employers[0].id : null)
+        };
+
+        renderCheckResult();
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function renderCheckResult() {
+      const box = document.getElementById("checkResult");
+      if (!lastCheckedFile) return;
+      const r = lastCheckedFile;
+      box.className = `check-result show ${r.valid ? "check-ok" : "check-err"}`;
+
+      const optionsHtml = state.employers.map(e =>
+        `<option value="${e.id}" ${e.id === r.matchedEmpId ? "selected" : ""}>${e.name}</option>`
+      ).join("");
+
+      const monthOptionsHtml = MONTHS.map(m => {
+        const key = `2026-${m}`;
+        return `<option value="${key}" ${key === r.monthKey ? "selected" : ""}>${m}/2026</option>`;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="check-grid">
+          <div><strong>קובץ:</strong> ${r.fileName}</div>
+          <div><strong>מעסיק בקובץ:</strong> ${r.empNameRaw || "לא צוין"} (${r.hp || "-"})</div>
+          <div><strong>עובדים:</strong> ${r.workersCount}</div>
+          <div><strong>סה"כ הפרשות:</strong> ${r.amount.toFixed(2)} ₪</div>
+        </div>
+        <div><strong>מצב בדיקה:</strong> ${r.valid ? "תקין ✓" : "נמצאו שגיאות: " + r.errors.join(" | ")}</div>
+        <div class="check-actions">
+          <span>שייך לחודש:</span>
+          <select id="checkMonthSelect">${monthOptionsHtml}</select>
+          <span>עבור מעסיק:</span>
+          <select id="checkEmpSelect">${optionsHtml}</select>
+          <button class="btn-primary" onclick="applyCheckedFileToEmployer()">עדכן חודש במערכת ושמור לענן</button>
+          <button class="btn-msg" onclick="openMessageModal(parseInt(document.getElementById('checkEmpSelect').value, 10), 'transfer', document.getElementById('checkMonthSelect').value, ${r.amount})">הכן הודעת העברה</button>
+        </div>
+      `;
+    }
+
+    function applyCheckedFileToEmployer() {
+      if (!lastCheckedFile) return;
+      const empId = parseInt(document.getElementById("checkEmpSelect").value, 10);
+      const monthKey = document.getElementById("checkMonthSelect").value;
+      const emp = state.employers.find(e => e.id === empId);
+      if (!emp) return;
+      ensureMonths(emp);
+
+      if (lastCheckedFile.hp && !emp.hp) emp.hp = lastCheckedFile.hp.replace(/\D/g, "");
+      emp.months[monthKey] = {
+        status: lastCheckedFile.valid ? "READY" : "ERROR",
+        amount: lastCheckedFile.amount,
+        fileName: lastCheckedFile.fileName,
+        sentNote: `נבדק מקובץ (${lastCheckedFile.amount.toFixed(2)} ₪)`
+      };
+
+      state.alerts.unshift({
+        time: nowTime(),
+        text: `${emp.name} (${monthKey}) — עודכן מבדיקת קובץ ${lastCheckedFile.fileName} [${lastCheckedFile.amount.toFixed(2)} ₪]`
+      });
+      state.alerts = state.alerts.slice(0, 40);
+      renderEmployers();
+      saveToCloud(false);
+    }
+
     function toggleMissingFilter() {
       filterOnlyMissing = !filterOnlyMissing;
       document.getElementById("missingFilterBtn").classList.toggle("btn-filter-active", filterOnlyMissing);
       renderEmployers();
     }
 
-    function updateContactField(empId, field, value) {
+    function updateEmployerField(empId, field, value) {
       const emp = state.employers.find(e => e.id === empId);
       if (!emp) return;
-      emp[field] = value.trim();
+      emp[field] = field === "hp" ? value.replace(/\D/g, "") : value.trim();
       saveToCloud(true);
     }
 
@@ -517,6 +868,7 @@
         if (!q) return true;
         return (
           (e.name || "").toLowerCase().includes(q) ||
+          (e.hp || "").toLowerCase().includes(q) ||
           (e.email || "").toLowerCase().includes(q) ||
           (e.phone || "").toLowerCase().includes(q)
         );
@@ -531,13 +883,24 @@
         tdName.innerHTML = `<div class="emp-title">${emp.name}</div>`;
         tr.appendChild(tdName);
 
+        const tdHp = document.createElement("td");
+        const inHp = document.createElement("input");
+        inHp.className = "contact-input";
+        inHp.style.maxWidth = "125px";
+        inHp.type = "text";
+        inHp.placeholder = "ח.פ. / מזהה";
+        inHp.value = emp.hp || "";
+        inHp.onchange = ev => updateEmployerField(emp.id, "hp", ev.target.value);
+        tdHp.appendChild(inHp);
+        tr.appendChild(tdHp);
+
         const tdEmail = document.createElement("td");
         const inEmail = document.createElement("input");
         inEmail.className = "contact-input";
         inEmail.type = "email";
         inEmail.placeholder = "הזן מייל...";
         inEmail.value = emp.email || "";
-        inEmail.onchange = ev => updateContactField(emp.id, "email", ev.target.value);
+        inEmail.onchange = ev => updateEmployerField(emp.id, "email", ev.target.value);
         tdEmail.appendChild(inEmail);
         tr.appendChild(tdEmail);
 
@@ -547,7 +910,7 @@
         inPhone.type = "tel";
         inPhone.placeholder = "050-0000000";
         inPhone.value = emp.phone || "";
-        inPhone.onchange = ev => updateContactField(emp.id, "phone", ev.target.value);
+        inPhone.onchange = ev => updateEmployerField(emp.id, "phone", ev.target.value);
         tdPhone.appendChild(inPhone);
         tr.appendChild(tdPhone);
 
@@ -562,11 +925,21 @@
         tr.appendChild(tdMiss);
 
         const tdBtn = document.createElement("td");
+        const wrap = document.createElement("div");
+        wrap.className = "row-actions";
+
         const openBtn = document.createElement("button");
         openBtn.className = "btn-open-months";
         openBtn.textContent = "חודשים (01–12)";
         openBtn.onclick = () => openMonthsModal(emp.id);
-        tdBtn.appendChild(openBtn);
+
+        const msgBtn = document.createElement("button");
+        msgBtn.className = "btn-msg";
+        msgBtn.textContent = "הודעה";
+        msgBtn.onclick = () => openMessageModal(emp.id, miss.length > 0 ? "missing" : "transfer");
+
+        wrap.append(openBtn, msgBtn);
+        tdBtn.appendChild(wrap);
         tr.appendChild(tdBtn);
 
         tbody.appendChild(tr);
@@ -589,8 +962,95 @@
       renderEmployers();
     }
 
-    function handleBackdropClick(ev) {
-      if (ev.target.id === "monthsModal") closeMonthsModal();
+    function openMessageModalForActive() {
+      if (activeModalEmployerId) {
+        const emp = state.employers.find(e => e.id === activeModalEmployerId);
+        const hasMiss = emp ? getMissingMonths(emp).length > 0 : true;
+        openMessageModal(activeModalEmployerId, hasMiss ? "missing" : "transfer");
+      }
+    }
+
+    let msgContextMonth = "";
+    let msgContextAmount = 0;
+
+    function openMessageModal(empId, templateType = "missing", monthKey = "", amount = 0) {
+      activeMessageEmployerId = empId;
+      msgContextMonth = monthKey;
+      msgContextAmount = amount;
+      const emp = state.employers.find(e => e.id === empId);
+      if (!emp) return;
+
+      document.getElementById("msgModalTitle").textContent = `הודעה עבור ${emp.name}`;
+      document.getElementById("msgModalSubtitle").textContent =
+        `טלפון: ${emp.phone || "לא הוזן טלפון"} | מייל: ${emp.email || "לא הוזן מייל"}`;
+      document.getElementById("msgTemplateType").value = templateType;
+      updateMessageTemplate();
+      document.getElementById("messageModal").classList.add("open");
+    }
+
+    function closeMessageModal() {
+      activeMessageEmployerId = null;
+      document.getElementById("messageModal").classList.remove("open");
+    }
+
+    function updateMessageTemplate() {
+      const emp = state.employers.find(e => e.id === activeMessageEmployerId);
+      if (!emp) return;
+      const type = document.getElementById("msgTemplateType").value;
+      const miss = getMissingMonths(emp);
+
+      if (type === "transfer") {
+        const mLabel = msgContextMonth || "השוטף";
+        const amtLabel = Number(msgContextAmount || 0).toFixed(2);
+        document.getElementById("msgTextarea").value =
+          `שלום ${emp.name},\n` +
+          `התקבל ונבדק קובץ הדיווח הפנסיוני עבור חודש ${mLabel}.\n` +
+          `יש לבצע העברה בנקאית בסכום של ${amtLabel} ₪ עבור קופות הפנסיה ולשלוח אישור העברה לאחר הביצוע. תודה.`;
+      } else {
+        document.getElementById("msgTextarea").value = miss.length > 0
+          ? `שלום ${emp.name},\nנבקש להעביר בהקדם קבצי דיווח פנסיוני לשנת 2026 עבור החודשים החסרים: ${miss.join(", ")}. תודה!`
+          : `שלום ${emp.name},\nנכון לעכשיו אין חודשים חסרים רשומים עבורך במערכת לשנת 2026. נשמח לעדכן בהמשך.`;
+      }
+    }
+
+    function copyMessageText() {
+      const txt = document.getElementById("msgTextarea").value || "";
+      if (!txt.trim()) return;
+      navigator.clipboard?.writeText(txt);
+      const emp = state.employers.find(e => e.id === activeMessageEmployerId);
+      if (emp) {
+        state.alerts.unshift({ time: nowTime(), text: `הועתקה הודעה עבור ${emp.name}` });
+        state.alerts = state.alerts.slice(0, 40);
+        renderEmployers();
+      }
+      alert("ההודעה הועתקה ללוח.");
+    }
+
+    function sendMessageWhatsApp() {
+      const emp = state.employers.find(e => e.id === activeMessageEmployerId);
+      if (!emp) return;
+      const txt = document.getElementById("msgTextarea").value || "";
+      let digits = (emp.phone || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) {
+        digits = "972" + digits.slice(1);
+      }
+      if (!digits) {
+        alert("לא הוזן מספר טלפון למעסיק זה. הזן טלפון בשורה שלו ואז נסה שוב.");
+        return;
+      }
+      state.alerts.unshift({ time: nowTime(), text: `נפתחה הודעת WhatsApp עבור ${emp.name}` });
+      state.alerts = state.alerts.slice(0, 40);
+      renderEmployers();
+      saveToCloud(true);
+      const url = `https://wa.me/${digits}?text=${encodeURIComponent(txt)}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    function handleBackdropClick(ev, modalId) {
+      if (ev.target.id === modalId) {
+        if (modalId === "monthsModal") closeMonthsModal();
+        if (modalId === "messageModal") closeMessageModal();
+      }
     }
 
     function changeMonthManual(m, newStatus) {
@@ -640,11 +1100,11 @@
     function resetModalEmployer() {
       const emp = state.employers.find(e => e.id === activeModalEmployerId);
       if (!emp) return;
-      if (!confirm(`לאפס את כל חודשי 2026 של "${emp.name}" לנתוני הבסיס?`)) return;
+      if (!confirm(`לאפס את כל חודשי 2026 של "${emp.name}" לנתוני הטבלה?`)) return;
       emp.months = buildMonthsForName(emp.name);
       state.alerts.unshift({
         time: nowTime(),
-        text: `${emp.name} — חודשי 2026 אופסו לנתוני הבסיס.`
+        text: `${emp.name} — חודשי 2026 אופסו לנתוני הטבלה.`
       });
       state.alerts = state.alerts.slice(0, 40);
       renderModalContent();
@@ -658,7 +1118,7 @@
 
       document.getElementById("modalTitle").textContent = `${emp.name} — חודשי דיווח 2026`;
       document.getElementById("modalSubtitle").textContent =
-        `מייל: ${emp.email || "לא הוזן"} | טלפון: ${emp.phone || "לא הוזן"}`;
+        `ח.פ.: ${emp.hp || "לא הוזן"} | מייל: ${emp.email || "לא הוזן"} | טלפון: ${emp.phone || "לא הוזן"}`;
 
       const tbody = document.getElementById("modalMonthsBody");
       tbody.innerHTML = "";
