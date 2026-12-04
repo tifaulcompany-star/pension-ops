@@ -1,248 +1,552 @@
-const ADMIN_ALERT_EMAIL = "tifaul.company@gmail.com";
-const PROCESSED_LABEL_NAME = "Tifaul_Processed";
-const TRANSMITTED_LABEL_NAME = "Tifaul_Transmitted";
-const ROOT_FOLDER_NAME = "תפעול_פנסיוני_אוטומטי";
-const READY_FOLDER_NAME = "1_מוכן_להעלאה_לפורטל";
-const ERROR_FOLDER_NAME = "2_קבצים_עם_שגיאות";
-const CLOUD_STATE_KEY = "CLOUD_PENSION_STATE_V1";
-
-const EMPLOYER_MATCHERS = [
-  { canonical: "אחים אבו עביד",   regex: /אחים אבו עביד|אחים אבו עוביד|אבו עוביד|513817429/ },
-  { canonical: "אלויסאם",         regex: /אלויסאם/ },
-  { canonical: "אמיר מכבסה",      regex: /אמיר מכבסה/ },
-  { canonical: "אס אם סי",       regex: /אס אם סי|אס\.אם\.סי/ },
-  { canonical: "המאם אחמד",       regex: /המאם אחמד/ },
-  { canonical: "והב רכבים",       regex: /והב רכבים/ },
-  { canonical: "ראאד חדאד",       regex: /ראאד חדאד/ },
-  { canonical: "מ.פ פרזול",       regex: /מ\.פ פרזול|מ פ פרזול/ },
-  { canonical: "נגריית חשאן",     regex: /נגריית חשאן|נגרית חשאן/ },
-  { canonical: "מיכאל עבוד",      regex: /מיכאל עבוד/ },
-  { canonical: "עלי עואבדי",      regex: /עלי עואבדי/ },
-  { canonical: "עליאן לביב",      regex: /עליאן לביב/ },
-  { canonical: "סואעד פירות",     regex: /סואעד פירות/ },
-  { canonical: "פקטורי 5",        regex: /פקטורי 5/ },
-  { canonical: "תצוגת סונדוס",    regex: /תצוגת סונדוס/ },
-  { canonical: "דלק לימון",       regex: /דלק לימון/ },
-  { canonical: "רימון עבוד",      regex: /רימון עבוד/ },
-  { canonical: "פארמה פלוס",      regex: /פארמה פלוס/ },
-  { canonical: "עמית השקעות",     regex: /עמית השקעות|ש\.כ עמית השקעות/ },
-  { canonical: "בונוס פיננסי",    regex: /בונוס פיננסי/ },
-  { canonical: "בית מרקחת אסראא", regex: /בית מרקחת אסראא/ },
-  { canonical: "רם סטופ",         regex: /רם סטופ/ }
-];
-
-function getOrCreateLabel_(name) {
-  let label = GmailApp.getUserLabelByName(name);
-  if (!label) {
-    label = GmailApp.createLabel(name);
-  }
-  return label;
-}
-
-function getOrCreateFolder_(parent, name) {
-  const it = parent.getFoldersByName(name);
-  if (it.hasNext()) return it.next();
-  return parent.createFolder(name);
-}
-
-function setupFolders_() {
-  const root = getOrCreateFolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
-  const ready = getOrCreateFolder_(root, READY_FOLDER_NAME);
-  const errors = getOrCreateFolder_(root, ERROR_FOLDER_NAME);
-  return { root, ready, errors };
-}
-
-function isPensionFile_(att) {
-  const name = (att.getName() || "").toLowerCase();
-  return name.endsWith(".xml") || name.endsWith(".dat") || name.endsWith(".txt") || name.endsWith(".csv");
-}
-
-function readCloudState_() {
-  const raw = PropertiesService.getScriptProperties().getProperty(CLOUD_STATE_KEY);
-  if (!raw) return { employers: [] };
-  try {
-    const parsed = JSON.parse(raw);
-    if (parsed && Array.isArray(parsed.employers)) return parsed;
-    return { employers: [] };
-  } catch (e) {
-    return { employers: [] };
-  }
-}
-
-function writeCloudState_(state) {
-  PropertiesService.getScriptProperties().setProperty(
-    CLOUD_STATE_KEY,
-    JSON.stringify(state || { employers: [] })
-  );
-}
-
-function extractMonthKey_(text) {
-  const iso = text.match(/\b(202\d)-(0[1-9]|1[0-2])\b/);
-  if (iso) return `${iso[1]}-${iso[2]}`;
-
-  const slash = text.match(/\b(0?[1-9]|1[0-2])\/(202\d)\b/);
-  if (slash) return `${slash[2]}-${String(slash[1]).padStart(2, "0")}`;
-
-  const word = text.match(/חודש\s*(0?[1-9]|1[0-2])\b/);
-  if (word) return `2026-${String(word[1]).padStart(2, "0")}`;
-
-  return null;
-}
-
-function matchEmployerName_(text) {
-  const norm = text.replace(/\s+/g, " ");
-  for (const item of EMPLOYER_MATCHERS) {
-    if (item.regex.test(norm)) {
-      return item.canonical;
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מערכת תפעול פנסיוני — 2026</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
     }
-  }
-  return null;
-}
-
-function syncMailAndCloud() {
-  const state = readCloudState_();
-  const updates = [];
-
-  let threads = [];
-  try {
-    threads = GmailApp.search("שודר (newer_than:60d OR in:sent)", 0, 30);
-  } catch (err) {
-    return {
-      ok: false,
-      quotaLimited: true,
-      error: String(err),
-      updatedCount: 0,
-      updates: [],
-      cloudState: state
-    };
-  }
-
-  for (const thread of threads) {
-    const messages = thread.getMessages();
-    for (const msg of messages) {
-      const text = `${msg.getSubject() || ""}\n${msg.getPlainBody() || ""}`;
-      if (!/(^|\s|["'״])שודר($|\s|["'״.,!?:])/m.test(text)) continue;
-
-      const monthKey = extractMonthKey_(text);
-      const employerName = matchEmployerName_(text);
-      if (!monthKey || !employerName) continue;
-
-      if (!Array.isArray(state.employers)) state.employers = [];
-      let emp = state.employers.find(e => e.name === employerName);
-      if (!emp) {
-        emp = { id: state.employers.length + 1, name: employerName, months: {} };
-        state.employers.push(emp);
-      }
-      if (!emp.months || typeof emp.months !== "object") {
-        emp.months = {};
-      }
-
-      if (!emp.months[monthKey] || emp.months[monthKey].status !== "SENT") {
-        emp.months[monthKey] = {
-          ...(emp.months[monthKey] || {}),
-          status: "SENT",
-          sentNote: "עודכן אוטומטית מהמייל (שודר)"
-        };
-        updates.push({ employerName, monthKey });
-      }
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
     }
-  }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    .subtitle { margin: 4px 0 0; color: #475569; font-size: 14px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input, button {
+      font-family: inherit;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+    input[type="text"], input[type="search"] {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      min-width: 180px;
+    }
+    button {
+      padding: 9px 14px;
+      border: none;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1e40af; }
+    button.secondary { background: #475569; }
+    button.secondary:hover { background: #334155; }
+    button.success { background: #15803d; }
+    button.success:hover { background: #166534; }
+    button.small { padding: 5px 10px; font-size: 12px; }
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      background: #f8fafc;
+      transition: 0.15s ease;
+      cursor: pointer;
+    }
+    .dropzone.dragover {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+    }
+    .dropzone strong { display: block; margin-bottom: 6px; font-size: 15px; }
+    .dropzone span { color: #64748b; font-size: 13px; }
+    .file-result {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      white-space: pre-wrap;
+      max-height: 150px;
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      text-align: right;
+      vertical-align: middle;
+    }
+    th { background: #f8fafc; font-weight: 700; }
+    tbody tr.emp-row { cursor: pointer; }
+    tbody tr.emp-row:hover { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .b-sent { background: #dcfce7; color: #166534; }
+    .b-miss { background: #fee2e2; color: #991b1b; }
+    .b-chk  { background: #fef3c7; color: #92400e; }
+    .status-bar { font-size: 13px; color: #334155; }
 
-  if (updates.length > 0) {
-    writeCloudState_(state);
-  }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      max-height: 90vh;
+      overflow: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 19px; }
+    .close-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 6px 12px;
+    }
+    .close-btn:hover { background: #cbd5e1; }
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+    .m-btn {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .m-btn.sent {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #14532d;
+    }
+    .m-btn.miss {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #7f1d1d;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="header-row">
+        <div>
+          <h1>מעקב שידורים פנסיוניים — 2026</h1>
+          <div class="subtitle">לחץ על שורת מעסיק לפתיחת חלון עם כל הנתונים, הוסף מעסיקים, בדוק קבצים וסנכרן "שודר" מהמייל.</div>
+        </div>
+        <div class="form-row">
+          <button class="success" onclick="syncFromCloud(false)">סנכרן מייל וענן עכשיו</button>
+          <button class="secondary" onclick="saveAll(true)">שמור מצב</button>
+        </div>
+      </div>
+    </div>
 
-  return {
-    ok: true,
-    updatedCount: updates.length,
-    updates: updates,
-    cloudState: state
-  };
-}
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="margin:0 0 10px; font-size:17px;">הוספת מעסיק חדש</h2>
+        <div class="form-row">
+          <input type="text" id="newEmpName" placeholder="שם מעסיק / ח.פ." />
+          <input type="text" id="newEmpMissing" placeholder="חודשים חסרים (למשל: 2, 8, 9)" />
+          <button onclick="addEmployer()">+ הוסף מעסיק</button>
+        </div>
+      </div>
 
-function runAutoPensionPipeline() {
-  const folders = setupFolders_();
-  const processedLabel = getOrCreateLabel_(PROCESSED_LABEL_NAME);
-  const transmittedLabel = getOrCreateLabel_(TRANSMITTED_LABEL_NAME);
+      <div class="card">
+        <h2 style="margin:0 0 10px; font-size:17px;">גרירה / בדיקת קובץ (XML / DAT / CSV / TXT)</h2>
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+          <strong>גרור לכאן קובץ לבדיקה או לחץ לבחירה</strong>
+          <span>מזהה אוטומטית חודשים / מעסיק בקובץ</span>
+          <input type="file" id="fileInput" style="display:none" accept=".xml,.dat,.csv,.txt,.json" />
+        </div>
+        <div id="filePreview" class="file-result" style="display:none;"></div>
+      </div>
+    </div>
 
-  let mailSyncResult = { ok: true, skipped: true };
-  try {
-    mailSyncResult = syncMailAndCloud();
-  } catch (err) {
-    mailSyncResult = { ok: false, error: String(err) };
-  }
+    <div class="card">
+      <div class="header-row" style="margin-bottom:12px;">
+        <input type="search" id="searchBox" placeholder="חיפוש מעסיק..." oninput="render()" />
+        <div class="status-bar" id="statusBar">מוכן — נטען מצב שמור.</div>
+      </div>
 
-  try {
-    const query = `label:inbox -label:${PROCESSED_LABEL_NAME}`;
-    const threads = GmailApp.search(query, 0, 20);
+      <table>
+        <thead>
+          <tr>
+            <th style="width:50px;">#</th>
+            <th>שם מעסיק</th>
+            <th style="width:210px;">חוסר בדיווחים / סטטוס</th>
+            <th style="width:160px;">פרטים</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
 
-    for (const thread of threads) {
-      const messages = thread.getMessages();
-      let handledAny = false;
+  <div id="empModal" class="modal-backdrop" onclick="onBackdropClick(event)">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modalTitle">פרטי מעסיק</h2>
+        <button class="close-btn" onclick="closeModal()">סגור ✕</button>
+      </div>
+      <div id="modalSummary" style="margin-bottom:10px; font-size:14px;"></div>
+      <div style="font-size:13px; color:#475569;">לחץ על חודש כדי להחליף בין <strong>שודר</strong> ל<strong>חסר</strong>:</div>
+      <div id="modalMonths" class="months-grid"></div>
+      <div class="form-row" style="margin-top:10px;">
+        <input type="text" id="modalNote" placeholder="הערה / סטטוס שידור..." style="flex:1;" />
+        <button class="success" onclick="modalMarkAllSent()">סמן הכל כשודר</button>
+        <button onclick="saveModalChanges()">שמור שינויים</button>
+      </div>
+    </div>
+  </div>
 
-      for (const msg of messages) {
-        const attachments = msg.getAttachments({ includeInlineImages: false, includeAttachments: true });
-        for (const att of attachments) {
-          if (!isPensionFile_(att)) continue;
-          const fileName = att.getName();
-          const content = att.getDataAsString("UTF-8") || "";
+  <script>
+    const STORAGE_KEY = "PENSION_OPS_2026_EXCEL_SYNC_V1";
+    const WEB_APP_URL = "";
+    const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-          if (!content.trim()) {
-            folders.errors.createFile(fileName, content, MimeType.PLAIN_TEXT);
-          } else {
-            folders.ready.createFile(fileName, content, MimeType.PLAIN_TEXT);
-            msg.addLabel(transmittedLabel);
+    const DEFAULT_EMPLOYERS = [
+      { id: 1,  name: "אחים אבו עביד",       missing: [2, 8, 9, 10, 11],             check: false, note: "" },
+      { id: 2,  name: "אלויסאם",             missing: [11],                          check: false, note: "" },
+      { id: 3,  name: "אמיר מכבסה",          missing: [9, 10, 11],                   check: false, note: "" },
+      { id: 4,  name: "אס אם סי",           missing: [11],                          check: false, note: "" },
+      { id: 5,  name: "המאם אחמד",           missing: [3, 4, 5, 6, 7, 8, 9, 10, 11], check: false, note: "" },
+      { id: 6,  name: "והב רכבים",           missing: [11],                          check: false, note: "" },
+      { id: 7,  name: "ראאד חדאד",           missing: [],                            check: true,  note: "לבדיקה" },
+      { id: 8,  name: "מ.פ פרזול",           missing: [],                            check: false, note: "הכל משודר" },
+      { id: 9,  name: "נגריית חשאן",         missing: [6, 8, 9, 10],                 check: false, note: "" },
+      { id: 10, name: "מיכאל עבוד",          missing: [11],                          check: false, note: "" },
+      { id: 11, name: "עלי עואבדי",          missing: [11],                          check: false, note: "" },
+      { id: 12, name: "עליאן לביב",          missing: [11],                          check: false, note: "" },
+      { id: 13, name: "סואעד פירות",         missing: [11],                          check: false, note: "" },
+      { id: 14, name: "פקטורי 5",            missing: [11],                          check: false, note: "" },
+      { id: 15, name: "תצוגת סונדוס",        missing: [11],                          check: false, note: "" },
+      { id: 16, name: "דלק לימון",           missing: [11],                          check: false, note: "" },
+      { id: 17, name: "רימון עבוד",          missing: [],                            check: true,  note: "לבדיקה" },
+      { id: 18, name: "פארמה פלוס",          missing: [11],                          check: false, note: "" },
+      { id: 19, name: "עמית השקעות",         missing: [11],                          check: false, note: "" },
+      { id: 20, name: "בונוס פיננסי",        missing: [],                            check: true,  note: "לבדיקה" },
+      { id: 21, name: "בית מרקחת אסראא",     missing: [11],                          check: false, note: "" },
+      { id: 22, name: "רם סטופ",             missing: [],                            check: true,  note: "לבדיקה" }
+    ];
+
+    function normalizeEmployer(emp, idx) {
+      const missingArr = Array.isArray(emp.missing)
+        ? [...new Set(emp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
+        : [];
+      return {
+        id: emp.id || idx + 1,
+        name: String(emp.name || `מעסיק ${idx + 1}`).trim(),
+        missing: missingArr,
+        check: Boolean(emp.check),
+        note: String(emp.note || "")
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(normalizeEmployer);
           }
-          handledAny = true;
         }
-      }
+      } catch (e) {}
+      return DEFAULT_EMPLOYERS.map(normalizeEmployer);
+    }
 
-      if (handledAny) {
-        thread.addLabel(processedLabel);
+    let employers = loadInitialState();
+    let activeModalId = null;
+    let draftMissing = [];
+
+    function saveAll(showMsg = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(employers));
+      if (showMsg) setStatus("נשמר בהצלחה בדפדפן.");
+      if (WEB_APP_URL) {
+        fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cloudState: { employers } })
+        }).catch(() => {});
       }
     }
-  } catch (err) {
-    const msgErr = String(err);
-    if (!msgErr.includes("יותר מדי פעמים") && !msgErr.includes("too many times")) {
-      throw err;
+
+    function setStatus(msg) {
+      document.getElementById("statusBar").textContent = msg;
     }
-  }
 
-  return {
-    ok: true,
-    mailSync: mailSyncResult,
-    cloudState: readCloudState_()
-  };
-}
+    function parseMissingInput(str) {
+      if (!str) return [];
+      return [...new Set(
+        str.split(/[,;\s]+/)
+          .map(s => Number(s.replace(/[^\d]/g, "")))
+          .filter(n => n >= 1 && n <= 12)
+      )].sort((a, b) => a - b);
+    }
 
-function doGet(e) {
-  const skipPipeline = e && e.parameter && e.parameter.skipPipeline === "1";
-  if (!skipPipeline) {
-    const res = runAutoPensionPipeline();
-    return jsonResponse_(res);
-  }
-  return jsonResponse_({ ok: true, cloudState: readCloudState_() });
-}
+    function addEmployer() {
+      const nameEl = document.getElementById("newEmpName");
+      const missEl = document.getElementById("newEmpMissing");
+      const name = (nameEl.value || "").trim();
+      if (!name) {
+        setStatus("נא להזין שם מעסיק.");
+        return;
+      }
+      const missing = parseMissingInput(missEl.value);
+      const nextId = employers.reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
+      employers.push({ id: nextId, name, missing, check: false, note: "" });
+      nameEl.value = "";
+      missEl.value = "";
+      saveAll(false);
+      render();
+      setStatus(`המעסיק "${name}" נוסף בהצלחה.`);
+    }
 
-function doPost(e) {
-  let payload = {};
-  try {
-    payload = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-  } catch (err) {
-    return jsonResponse_({ ok: false, error: "Invalid JSON" });
-  }
+    function openEmployerModal(empId) {
+      const emp = employers.find(e => e.id === empId);
+      if (!emp) return;
+      activeModalId = emp.id;
+      draftMissing = [...emp.missing];
+      document.getElementById("modalTitle").textContent = `${emp.id}. ${emp.name}`;
+      document.getElementById("modalNote").value = emp.note || "";
+      renderModalMonths(emp);
+      document.getElementById("empModal").classList.add("open");
+    }
 
-  if (payload.cloudState) {
-    writeCloudState_(payload.cloudState);
-  } else if (payload.state) {
-    writeCloudState_(payload.state);
-  }
+    function renderModalMonths(emp) {
+      const summary = document.getElementById("modalSummary");
+      if (emp.check && draftMissing.length === 0) {
+        summary.innerHTML = `<span class="badge b-chk">סטטוס: לבדיקה ?</span>`;
+      } else if (draftMissing.length === 0) {
+        summary.innerHTML = `<span class="badge b-sent">סטטוס: הכל משודר</span>`;
+      } else {
+        summary.innerHTML = `<span class="badge b-miss">חוסר בדיווחים: ${draftMissing.join(", ")}</span>`;
+      }
 
-  return jsonResponse_({ ok: true, cloudState: readCloudState_() });
-}
+      const container = document.getElementById("modalMonths");
+      container.innerHTML = MONTHS.map(m => {
+        const isMiss = draftMissing.includes(m);
+        return `<div class="m-btn ${isMiss ? "miss" : "sent"}" onclick="toggleDraftMonth(${m})">
+          חודש ${m} — ${isMiss ? "חסר" : "שודר"}
+        </div>`;
+      }).join("");
+    }
 
-function jsonResponse_(data) {
-  return ContentService
-    .createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+    function toggleDraftMonth(m) {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      const idx = draftMissing.indexOf(m);
+      if (idx >= 0) {
+        draftMissing.splice(idx, 1);
+      } else {
+        draftMissing.push(m);
+        draftMissing.sort((a, b) => a - b);
+      }
+      renderModalMonths(emp);
+    }
+
+    function modalMarkAllSent() {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      draftMissing = [];
+      renderModalMonths(emp);
+    }
+
+    function saveModalChanges() {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      emp.missing = [...draftMissing];
+      emp.check = emp.missing.length === 0 ? false : emp.check;
+      emp.note = (document.getElementById("modalNote").value || "").trim();
+      saveAll(false);
+      render();
+      closeModal();
+      setStatus(`הנתונים של "${emp.name}" עודכנו.`);
+    }
+
+    function closeModal() {
+      activeModalId = null;
+      document.getElementById("empModal").classList.remove("open");
+    }
+
+    function onBackdropClick(ev) {
+      if (ev.target && ev.target.id === "empModal") closeModal();
+    }
+
+    function render() {
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
+
+      const filtered = employers.filter(e => !q || e.name.toLowerCase().includes(q));
+      for (const emp of filtered) {
+        let stateBadge = "";
+        if (emp.missing.length > 0) {
+          stateBadge = `<span class="badge b-miss">${emp.missing.join(", ")}</span>`;
+        } else if (emp.check) {
+          stateBadge = `<span class="badge b-chk">לבדיקה</span>`;
+        } else {
+          stateBadge = `<span class="badge b-sent">הכל משודר</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        tr.className = "emp-row";
+        tr.onclick = () => openEmployerModal(emp.id);
+        tr.innerHTML = `
+          <td>${emp.id}</td>
+          <td><strong>${emp.name}</strong></td>
+          <td>${stateBadge}</td>
+          <td><button class="small secondary" onclick="event.stopPropagation(); openEmployerModal(${emp.id})">פתח חלון נתונים</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function syncFromCloud(silent = false) {
+      if (!WEB_APP_URL) {
+        if (!silent) setStatus("מוצגים הנתונים השמורים במערכת.");
+        return;
+      }
+      try {
+        if (!silent) setStatus("מסנכרן מול השרת והמייל...");
+        const resp = await fetch(WEB_APP_URL);
+        const data = await resp.json();
+        if (data && data.cloudState && Array.isArray(data.cloudState.employers)) {
+          for (const remoteEmp of data.cloudState.employers) {
+            const localEmp = employers.find(e => e.name === remoteEmp.name);
+            if (!localEmp) continue;
+            if (remoteEmp.months && typeof remoteEmp.months === "object") {
+              for (const [ym, info] of Object.entries(remoteEmp.months)) {
+                if (info && info.status === "SENT") {
+                  const mNum = Number(ym.split("-")[1]);
+                  if (mNum >= 1 && mNum <= 12) {
+                    localEmp.missing = localEmp.missing.filter(x => x !== mNum);
+                    localEmp.check = false;
+                  }
+                }
+              }
+            }
+          }
+          saveAll(false);
+          render();
+          if (!silent) setStatus("הסנכרון הושלם.");
+        }
+      } catch (err) {
+        if (!silent) setStatus("לא ניתן למשוך כעת מהשרת — הנתונים המקומיים נשמרו.");
+      }
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const filePreview = document.getElementById("filePreview");
+
+    ["dragenter", "dragover"].forEach(ev => {
+      dropzone.addEventListener(ev, e => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach(ev => {
+      dropzone.addEventListener(ev, e => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+      });
+    });
+    dropzone.addEventListener("drop", e => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleUploadedFile(f);
+    });
+    fileInput.addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleUploadedFile(f);
+    });
+
+    function handleUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "");
+        const matchedEmp = employers.find(e => text.includes(e.name));
+        const monthMatches = [...text.matchAll(/\b2026-(0[1-9]|1[0-2])\b|\b(0?[1-9]|1[0-2])\/2026\b/g)]
+          .map(m => Number(m[1] || m[2]))
+          .filter(n => n >= 1 && n <= 12);
+        const uniqueMonths = [...new Set(monthMatches)].sort((a, b) => a - b);
+
+        filePreview.style.display = "block";
+        filePreview.textContent =
+          `קובץ: ${file.name} (${file.size} בתים)\n` +
+          `מעסיק מזוהה: ${matchedEmp ? matchedEmp.name : "לא זוהה אוטומטית"}\n` +
+          `חודשים שזוהו בקובץ: ${uniqueMonths.length ? uniqueMonths.join(", ") : "לא זוהו חודשים"}\n\n` +
+          `תקציר תוכן:\n${text.slice(0, 300)}`;
+      };
+      reader.readAsText(file);
+    }
+
+    render();
+    syncFromCloud(true);
+  </script>
+</body>
+</html>
