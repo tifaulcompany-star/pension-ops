@@ -50,29 +50,45 @@
       flex-wrap: wrap;
       align-items: center;
     }
-    input, button, textarea {
+    input, button, textarea, select {
       font-family: inherit;
       font-size: 15px;
       border-radius: 9px;
     }
-    input[type="text"], input[type="email"], input[type="tel"], input[type="search"] {
+    input[type="text"], input[type="email"], input[type="tel"], input[type="search"], select {
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       background: #fff;
-      min-width: 160px;
-      flex: 1 1 170px;
+      min-width: 150px;
+      flex: 1 1 160px;
     }
     textarea.draft-msg {
       width: 100%;
-      min-height: 82px;
+      min-height: 92px;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #0f172a;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.5;
       margin-top: 8px;
       resize: vertical;
+    }
+    .composer-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+    }
+    .composer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    @media (max-width: 650px) {
+      .composer-grid { grid-template-columns: 1fr; }
     }
     button {
       padding: 10px 14px;
@@ -203,7 +219,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       background: #ffffff;
       border-radius: 14px;
       padding: 18px 20px;
@@ -251,7 +267,7 @@
       margin-bottom: 4px;
       font-weight: 600;
     }
-    .field-group input {
+    .field-group input, .field-group select {
       width: 100%;
     }
     .months-grid {
@@ -374,7 +390,7 @@
       <div class="header-row">
         <div>
           <h1>מעקב שידורים פנסיוניים — 2026</h1>
-          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, ניסוח הודעה אוטומטי לפי הקובץ (חודש וסכום), מייל וטלפון, ומסמך ריכוז להדפסה.</div>
+          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, ניסוח הודעה אוטומטי לפי קובץ או לפי מעסיק נבחר (חודש וסכום), מייל וטלפון, ומסמך ריכוז להדפסה.</div>
         </div>
         <div class="form-row">
           <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
@@ -456,15 +472,47 @@
         </div>
         <div class="field-group">
           <label for="modalPhone">מספר טלפון</label>
-          <input type="tel" id="modalPhone" placeholder="050-0000000" oninput="updateQuickActionsPreview(); scheduleModalAutoSave()" />
+          <input type="tel" id="modalPhone" placeholder="050-0000000" oninput="refreshModalComposer(); updateQuickActionsPreview(); scheduleModalAutoSave()" />
         </div>
       </div>
 
       <div style="font-size:13px; color:#475569;">לחץ על חודש כדי להחליף בין <strong>שודר</strong> ל<strong>חסר</strong> (נשמר אוטומטית):</div>
       <div id="modalMonths" class="months-grid"></div>
-      <div class="form-row" style="margin-top:10px;">
+
+      <div class="composer-box">
+        <strong style="font-size:14px;">ניסוח הודעה למעסיק</strong>
+        <div class="composer-grid">
+          <div class="field-group">
+            <label for="composerMonth">חודש</label>
+            <select id="composerMonth" onchange="refreshModalComposer(); updateQuickActionsPreview()">
+              <option value="1">חודש 1</option>
+              <option value="2">חודש 2</option>
+              <option value="3">חודש 3</option>
+              <option value="4">חודש 4</option>
+              <option value="5">חודש 5</option>
+              <option value="6">חודש 6</option>
+              <option value="7">חודש 7</option>
+              <option value="8">חודש 8</option>
+              <option value="9">חודש 9</option>
+              <option value="10">חודש 10</option>
+              <option value="11">חודש 11</option>
+              <option value="12">חודש 12</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="composerAmount">סכום להעברה (₪)</label>
+            <input type="text" id="composerAmount" placeholder="למשל: 4,250" oninput="refreshModalComposer(); updateQuickActionsPreview()" />
+          </div>
+        </div>
+        <textarea id="composerMessage" class="draft-msg"></textarea>
+        <div class="form-row" style="margin-top:8px;">
+          <button class="whatsapp" onclick="sendComposerWhatsApp()">💬 שלח וואטסאפ</button>
+          <button class="small secondary" onclick="copyDraftMessage('composerMessage')">העתק הודעה</button>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top:12px;">
         <input type="text" id="modalNote" placeholder="הערה / סטטוס שידור..." style="flex:1;" oninput="scheduleModalAutoSave()" />
-        <button class="whatsapp" onclick="sendManualWhatsAppFromModal()">💬 שלח הודעת וואטסאפ</button>
         <button class="success" onclick="modalMarkAllSent(true)">סמן הכל כשודר</button>
         <button onclick="saveModalChanges(true)">שמור וסגור</button>
       </div>
@@ -541,6 +589,8 @@
         missing: missingArr,
         check: Boolean(emp.check),
         note: String(emp.note || ""),
+        lastFileAmount: emp.lastFileAmount ? String(emp.lastFileAmount) : "",
+        lastFileMonth: Number(emp.lastFileMonth) || 0,
         updatedAt: Number(emp.updatedAt) || 0
       };
     }
@@ -579,23 +629,30 @@
       return waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
     }
 
-    function buildEmployerManualMessage(emp, specificMissingMonths = null) {
-      const miss = Array.isArray(specificMissingMonths) && specificMissingMonths.length > 0
-        ? specificMissingMonths
-        : emp.missing;
-      if (miss && miss.length > 0) {
-        return `שלום ${emp.name}, לתשומת ליבך — חסרים דיווחים פנסיוניים עבור חודש/ים: ${miss.join(", ")}. נשמח להשלמה/אישור לטיפול.`;
-      }
-      return `שלום ${emp.name}, עדכון מערכת התפעול הפנסיוני — נא לאשר סטטוס דיווח/שידור.`;
+    function composeTransferMessage(employerName, monthNum, amountStr) {
+      const targetName = employerName || "מעסיק";
+      const cleanAmount = String(amountStr || "").trim();
+      const amountDisplay = cleanAmount
+        ? (cleanAmount.includes("₪") ? cleanAmount : `${cleanAmount} ₪`)
+        : "___ ₪";
+      const monthDisplay = monthNum ? `${monthNum}` : "___";
+      return `שלום ${targetName}, הסכום שצריך להעביר הוא ${amountDisplay} עבור חודש ${monthDisplay}.\nאחרי שתבצע העברה, אשמח שתשלח צילום מסך.\nתודה!`;
     }
 
-    function sendManualWhatsAppFromModal() {
+    function refreshModalComposer() {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      const monthVal = Number(document.getElementById("composerMonth").value) || 11;
+      const amountVal = (document.getElementById("composerAmount").value || "").trim();
+      document.getElementById("composerMessage").value = composeTransferMessage(emp.name, monthVal, amountVal);
+    }
+
+    function sendComposerWhatsApp() {
       const emp = employers.find(e => e.id === activeModalId);
       if (!emp) return;
       const phoneInput = (document.getElementById("modalPhone").value || emp.phone || "").trim();
-      const msg = buildEmployerManualMessage({ ...emp, missing: draftMissing });
-      const url = buildWhatsAppUrl(phoneInput, msg);
-      window.open(url, "_blank", "noopener,noreferrer");
+      const msg = (document.getElementById("composerMessage").value || "").trim();
+      window.open(buildWhatsAppUrl(phoneInput, msg), "_blank", "noopener,noreferrer");
     }
 
     function renderPendingWhatsApp() {
@@ -611,11 +668,10 @@
       listEl.innerHTML = activeItems.map((item, idx) => {
         const emp = employers.find(e => e.name === item.employerName);
         const phone = (emp && emp.phone) || item.phone || "";
-        const msg = item.message || buildEmployerManualMessage({ name: item.employerName }, item.missingMonths);
+        const mNum = (item.missingMonths && item.missingMonths[0]) || null;
+        const msg = item.message || composeTransferMessage(item.employerName, mNum, item.amount);
         const waUrl = buildWhatsAppUrl(phone, msg);
-        const monthInfo = (item.missingMonths && item.missingMonths.length)
-          ? `חודש ${item.missingMonths.join(", ")}`
-          : "לפי קובץ";
+        const monthInfo = mNum ? `חודש ${mNum}` : "לפי קובץ";
         const amtInfo = item.amount ? ` | ${item.amount} ₪` : "";
         return `<a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">
           💬 ${escHtml(item.employerName)} (${escHtml(monthInfo)}${escHtml(amtInfo)}) #${idx + 1}
@@ -684,6 +740,8 @@
         missing,
         check: false,
         note: "",
+        lastFileAmount: "",
+        lastFileMonth: 0,
         updatedAt: Date.now()
       });
       nameEl.value = "";
@@ -709,8 +767,10 @@
         buttons.push(`<a class="quick-link-btn" href="mailto:${escAttr(email)}">✉️ שלח מייל</a>`);
       }
       if (emp) {
-        const waUrl = buildWhatsAppUrl(phone, buildEmployerManualMessage({ ...emp, missing: draftMissing }));
-        buttons.push(`<a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">💬 פתח וואטסאפ מוכן</a>`);
+        const mVal = Number(document.getElementById("composerMonth").value) || 11;
+        const aVal = (document.getElementById("composerAmount").value || "").trim();
+        const waUrl = buildWhatsAppUrl(phone, composeTransferMessage(emp.name, mVal, aVal));
+        buttons.push(`<a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">💬 וואטסאפ מהיר</a>`);
       }
       box.innerHTML = buttons.join("");
     }
@@ -724,8 +784,14 @@
       document.getElementById("modalEmail").value = emp.email || "";
       document.getElementById("modalPhone").value = emp.phone || "";
       document.getElementById("modalNote").value = emp.note || "";
-      updateQuickActionsPreview();
+
+      const defaultMonth = emp.lastFileMonth || (draftMissing.length > 0 ? draftMissing[0] : 11);
+      document.getElementById("composerMonth").value = String(defaultMonth);
+      document.getElementById("composerAmount").value = emp.lastFileAmount || "";
+
       renderModalMonths(emp);
+      refreshModalComposer();
+      updateQuickActionsPreview();
       document.getElementById("empModal").classList.add("open");
     }
 
@@ -756,6 +822,8 @@
       emp.missing = [...draftMissing];
       emp.check = emp.missing.length === 0 ? false : emp.check;
       emp.note = (document.getElementById("modalNote").value || "").trim();
+      emp.lastFileMonth = Number(document.getElementById("composerMonth").value) || emp.lastFileMonth || 0;
+      emp.lastFileAmount = (document.getElementById("composerAmount").value || "").trim();
       emp.updatedAt = Date.now();
       saveAll(false, true);
       if (shouldRenderTable) render();
@@ -1025,23 +1093,27 @@
     }
 
     function extractAmountFromText(text) {
-      const candidates = [];
+      const xmlTagTotals = [];
+      for (const m of text.matchAll(/<(?:[A-Za-z0-9_]*:)?(?:Sachar|Schum|Hafkada|Tashlum|Total|Amount|Sum)[^>]*>([\d,]+(?:\.\d{1,2})?)<\/(?:[A-Za-z0-9_]*:)?(?:Sachar|Schum|Hafkada|Tashlum|Total|Amount|Sum)>/gi)) {
+        const num = Number(String(m[1]).replace(/,/g, ""));
+        if (Number.isFinite(num) && num >= 10 && num < 100000000) {
+          xmlTagTotals.push(num);
+        }
+      }
+      if (xmlTagTotals.length > 0) {
+        const best = Math.max(...xmlTagTotals);
+        return best.toLocaleString("en-US", {
+          minimumFractionDigits: best % 1 !== 0 ? 2 : 0,
+          maximumFractionDigits: 2
+        });
+      }
 
+      const candidates = [];
       const labeledMatches = text.matchAll(/(?:סכום|סה["״]?כ|לתשלום|סך הכל|total|amount|sum|שווי)[^\d\n]{0,25}([\d,]+(?:\.\d{1,2})?)/gi);
       for (const m of labeledMatches) {
         const num = Number(String(m[1]).replace(/,/g, ""));
-        if (Number.isFinite(num) && num >= 10) {
+        if (Number.isFinite(num) && num >= 10 && num < 100000000) {
           candidates.push(num);
-        }
-      }
-
-      if (candidates.length === 0) {
-        const xmlMatches = text.matchAll(/<(?:Total|Amount|Sum|Sachom|Schum)[^>]*>([\d,]+(?:\.\d{1,2})?)<\/(?:Total|Amount|Sum|Sachom|Schum)>/gi);
-        for (const m of xmlMatches) {
-          const num = Number(String(m[1]).replace(/,/g, ""));
-          if (Number.isFinite(num) && num >= 10) {
-            candidates.push(num);
-          }
         }
       }
 
@@ -1050,7 +1122,7 @@
         for (const m of currencyMatches) {
           const rawVal = m[1] || m[2];
           const num = Number(String(rawVal).replace(/,/g, ""));
-          if (Number.isFinite(num) && num >= 10) {
+          if (Number.isFinite(num) && num >= 10 && num < 100000000) {
             candidates.push(num);
           }
         }
@@ -1058,18 +1130,26 @@
 
       if (candidates.length === 0) return null;
       const best = Math.max(...candidates);
-      return best.toLocaleString("he-IL", {
+      return best.toLocaleString("en-US", {
         minimumFractionDigits: best % 1 !== 0 ? 2 : 0,
         maximumFractionDigits: 2
       });
     }
 
-    function composeDraftFromFile(empName, monthNum, amountStr, fileName, isMissingMonth) {
-      const targetName = empName || "מעסיק";
-      const monthLabel = monthNum ? `חודש ${monthNum}` : "החודש שזוהה בקובץ";
-      const amountLabel = amountStr ? ` בסכום ${amountStr} ₪` : "";
-      const missingNote = isMissingMonth ? " (חודש שמופיע בחוסר דיווחים)" : "";
-      return `שלום ${targetName}, נבדק קובץ (${fileName}) עבור ${monthLabel}${amountLabel}${missingNote}. נא לאשר / להשלים טיפול מול התפעול הפנסיוני.`;
+    function extractPrimaryMonthFromFile(text) {
+      const yyyymmdd = text.match(/\b(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\b/);
+      if (yyyymmdd) return Number(yyyymmdd[2]);
+
+      const iso = text.match(/\b(202\d)-(0[1-9]|1[0-2])\b/);
+      if (iso) return Number(iso[2]);
+
+      const slash = text.match(/\b(0?[1-9]|1[0-2])\/(202\d)\b/);
+      if (slash) return Number(slash[1]);
+
+      const word = text.match(/חודש\s*(0?[1-9]|1[0-2])\b/);
+      if (word) return Number(word[1]);
+
+      return null;
     }
 
     function copyDraftMessage(textareaId) {
@@ -1112,11 +1192,7 @@
         const text = String(reader.result || "");
         const combined = `${file.name}\n${text}`;
         const matchedEmp = employers.find(e => combined.includes(e.name));
-        const monthMatches = [...combined.matchAll(/\b202\d-(0[1-9]|1[0-2])\b|\b(0?[1-9]|1[0-2])\/202\d\b|חודש\s*(0?[1-9]|1[0-2])\b/g)]
-          .map(m => Number(m[1] || m[2] || m[3]))
-          .filter(n => n >= 1 && n <= 12);
-        const uniqueMonths = [...new Set(monthMatches)].sort((a, b) => a - b);
-        const primaryMonth = uniqueMonths.length > 0 ? uniqueMonths[0] : null;
+        const primaryMonth = extractPrimaryMonthFromFile(combined);
         const amountStr = extractAmountFromText(combined);
 
         const isMissingMonth = Boolean(
@@ -1126,13 +1202,18 @@
           matchedEmp.missing.includes(primaryMonth)
         );
 
-        const draftedMessage = composeDraftFromFile(
+        const draftedMessage = composeTransferMessage(
           matchedEmp ? matchedEmp.name : "",
           primaryMonth,
-          amountStr,
-          file.name,
-          isMissingMonth
+          amountStr
         );
+
+        if (matchedEmp) {
+          if (primaryMonth) matchedEmp.lastFileMonth = primaryMonth;
+          if (amountStr) matchedEmp.lastFileAmount = amountStr;
+          matchedEmp.updatedAt = Date.now();
+          saveAll(false, false);
+        }
 
         filePreview.style.display = "block";
         filePreview.textContent =
