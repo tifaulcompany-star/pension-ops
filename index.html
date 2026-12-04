@@ -50,7 +50,7 @@
       flex-wrap: wrap;
       align-items: center;
     }
-    input, button {
+    input, button, textarea {
       font-family: inherit;
       font-size: 15px;
       border-radius: 9px;
@@ -61,6 +61,18 @@
       background: #fff;
       min-width: 160px;
       flex: 1 1 170px;
+    }
+    textarea.draft-msg {
+      width: 100%;
+      min-height: 82px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      line-height: 1.45;
+      margin-top: 8px;
+      resize: vertical;
     }
     button {
       padding: 10px 14px;
@@ -129,12 +141,12 @@
       border: 1px solid #e2e8f0;
       font-size: 13px;
       white-space: pre-wrap;
-      max-height: 170px;
+      max-height: 160px;
       overflow: auto;
     }
     .alert-box {
       margin-top: 10px;
-      padding: 10px 12px;
+      padding: 12px;
       border-radius: 9px;
       background: #f0fdf4;
       border: 1px solid #86efac;
@@ -362,7 +374,7 @@
       <div class="header-row">
         <div>
           <h1>מעקב שידורים פנסיוניים — 2026</h1>
-          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, הודעות וואטסאפ למעסיקים, ניתוח קבצים לחודשים חסרים ומסמך ריכוז להדפסה.</div>
+          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, ניסוח הודעה אוטומטי לפי הקובץ (חודש וסכום), מייל וטלפון, ומסמך ריכוז להדפסה.</div>
         </div>
         <div class="form-row">
           <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
@@ -388,7 +400,7 @@
         <h2 style="margin:0 0 10px; font-size:17px;">גרירה / בדיקת קובץ (XML / DAT / CSV / TXT)</h2>
         <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
           <strong>גרור או בחר קובץ לבדיקה</strong>
-          <span>מזהה מעסיק, חודשים, ובודק אם הקובץ שייך לחודש חסר לדיווח</span>
+          <span>מזהה מעסיק, חודש וסכום מהקובץ ומנסח הודעה אוטומטית</span>
           <input type="file" id="fileInput" style="display:none" accept=".xml,.dat,.csv,.txt,.json" />
         </div>
         <div id="fileAlertBox" class="alert-box"></div>
@@ -398,8 +410,8 @@
 
     <div id="pendingWaCard" class="card" style="display:none;">
       <div class="header-row" style="margin-bottom:8px;">
-        <h2 style="margin:0; font-size:17px;">הודעות וואטסאפ שזוהו עבור קבצים בחודשים חסרים</h2>
-        <span class="muted">נוצרו אוטומטית כשקובץ תאם לחודש חסר</span>
+        <h2 style="margin:0; font-size:17px;">הודעות וואטסאפ שזוהו עבור קבצים</h2>
+        <span class="muted">נוסחו אוטומטית לפי הקובץ, החודש והסכום</span>
       </div>
       <div id="pendingWaList" class="form-row"></div>
     </div>
@@ -601,8 +613,12 @@
         const phone = (emp && emp.phone) || item.phone || "";
         const msg = item.message || buildEmployerManualMessage({ name: item.employerName }, item.missingMonths);
         const waUrl = buildWhatsAppUrl(phone, msg);
+        const monthInfo = (item.missingMonths && item.missingMonths.length)
+          ? `חודש ${item.missingMonths.join(", ")}`
+          : "לפי קובץ";
+        const amtInfo = item.amount ? ` | ${item.amount} ₪` : "";
         return `<a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">
-          💬 ${escHtml(item.employerName)} (חודשים חסרים: ${escHtml((item.missingMonths || []).join(", "))}) #${idx + 1}
+          💬 ${escHtml(item.employerName)} (${escHtml(monthInfo)}${escHtml(amtInfo)}) #${idx + 1}
         </a>`;
       }).join("");
     }
@@ -1008,6 +1024,62 @@
       }
     }
 
+    function extractAmountFromText(text) {
+      const candidates = [];
+
+      const labeledMatches = text.matchAll(/(?:סכום|סה["״]?כ|לתשלום|סך הכל|total|amount|sum|שווי)[^\d\n]{0,25}([\d,]+(?:\.\d{1,2})?)/gi);
+      for (const m of labeledMatches) {
+        const num = Number(String(m[1]).replace(/,/g, ""));
+        if (Number.isFinite(num) && num >= 10) {
+          candidates.push(num);
+        }
+      }
+
+      if (candidates.length === 0) {
+        const xmlMatches = text.matchAll(/<(?:Total|Amount|Sum|Sachom|Schum)[^>]*>([\d,]+(?:\.\d{1,2})?)<\/(?:Total|Amount|Sum|Sachom|Schum)>/gi);
+        for (const m of xmlMatches) {
+          const num = Number(String(m[1]).replace(/,/g, ""));
+          if (Number.isFinite(num) && num >= 10) {
+            candidates.push(num);
+          }
+        }
+      }
+
+      if (candidates.length === 0) {
+        const currencyMatches = text.matchAll(/(?:₪|ש["״]?ח|ILS)\s*([\d,]+(?:\.\d{1,2})?)|([\d,]+(?:\.\d{1,2})?)\s*(?:₪|ש["״]?ח|ILS)/gi);
+        for (const m of currencyMatches) {
+          const rawVal = m[1] || m[2];
+          const num = Number(String(rawVal).replace(/,/g, ""));
+          if (Number.isFinite(num) && num >= 10) {
+            candidates.push(num);
+          }
+        }
+      }
+
+      if (candidates.length === 0) return null;
+      const best = Math.max(...candidates);
+      return best.toLocaleString("he-IL", {
+        minimumFractionDigits: best % 1 !== 0 ? 2 : 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function composeDraftFromFile(empName, monthNum, amountStr, fileName, isMissingMonth) {
+      const targetName = empName || "מעסיק";
+      const monthLabel = monthNum ? `חודש ${monthNum}` : "החודש שזוהה בקובץ";
+      const amountLabel = amountStr ? ` בסכום ${amountStr} ₪` : "";
+      const missingNote = isMissingMonth ? " (חודש שמופיע בחוסר דיווחים)" : "";
+      return `שלום ${targetName}, נבדק קובץ (${fileName}) עבור ${monthLabel}${amountLabel}${missingNote}. נא לאשר / להשלים טיפול מול התפעול הפנסיוני.`;
+    }
+
+    function copyDraftMessage(textareaId) {
+      const el = document.getElementById(textareaId);
+      if (!el) return;
+      el.select();
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+      setStatus("ההודעה הועתקה ללוח.");
+    }
+
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const filePreview = document.getElementById("filePreview");
@@ -1044,51 +1116,64 @@
           .map(m => Number(m[1] || m[2] || m[3]))
           .filter(n => n >= 1 && n <= 12);
         const uniqueMonths = [...new Set(monthMatches)].sort((a, b) => a - b);
+        const primaryMonth = uniqueMonths.length > 0 ? uniqueMonths[0] : null;
+        const amountStr = extractAmountFromText(combined);
 
-        let missingHitMonths = [];
-        if (matchedEmp && Array.isArray(matchedEmp.missing)) {
-          missingHitMonths = uniqueMonths.filter(m => matchedEmp.missing.includes(m));
-        }
+        const isMissingMonth = Boolean(
+          matchedEmp &&
+          primaryMonth &&
+          Array.isArray(matchedEmp.missing) &&
+          matchedEmp.missing.includes(primaryMonth)
+        );
+
+        const draftedMessage = composeDraftFromFile(
+          matchedEmp ? matchedEmp.name : "",
+          primaryMonth,
+          amountStr,
+          file.name,
+          isMissingMonth
+        );
 
         filePreview.style.display = "block";
         filePreview.textContent =
           `קובץ: ${file.name} (${file.size} בתים)\n` +
           `מעסיק מזוהה: ${matchedEmp ? matchedEmp.name : "לא זוהה אוטומטית"}\n` +
-          `חודשים שזוהו בקובץ: ${uniqueMonths.length ? uniqueMonths.join(", ") : "לא זוהו חודשים"}\n` +
-          `חפיפה לחודשים חסרים: ${missingHitMonths.length ? missingHitMonths.join(", ") : "אין"}\n\n` +
-          `תקציר תוכן:\n${text.slice(0, 300)}`;
+          `חודש שזוהה: ${primaryMonth ? `חודש ${primaryMonth}` : "לא זוהה חודש"}\n` +
+          `סכום שזוהה: ${amountStr ? `${amountStr} ₪` : "לא זוהה סכום"}\n\n` +
+          `תקציר תוכן:\n${text.slice(0, 260)}`;
 
-        if (matchedEmp && missingHitMonths.length > 0) {
-          const msg = `שלום ${matchedEmp.name}, זוהה קובץ (${file.name}) עבור חודש/ים חסר/ים לדיווח: ${missingHitMonths.join(", ")}. נא לאשר/להשלים טיפול.`;
-          const waUrl = buildWhatsAppUrl(matchedEmp.phone, msg);
+        const waUrl = buildWhatsAppUrl(matchedEmp ? matchedEmp.phone : "", draftedMessage);
 
+        if (matchedEmp && isMissingMonth) {
           pendingWhatsAppList.unshift({
-            key: `${matchedEmp.name}|${missingHitMonths.join(",")}|${file.name}|${Date.now()}`,
+            key: `${matchedEmp.name}|${primaryMonth}|${file.name}|${Date.now()}`,
             employerName: matchedEmp.name,
             phone: matchedEmp.phone || "",
-            missingMonths: missingHitMonths,
+            missingMonths: [primaryMonth],
+            amount: amountStr || null,
             fileName: file.name,
-            message: msg,
+            message: draftedMessage,
             createdAt: Date.now(),
             handled: false
           });
           saveAll(false, true);
           renderPendingWhatsApp();
-
-          fileAlertBox.style.display = "block";
-          fileAlertBox.className = "alert-box";
-          fileAlertBox.innerHTML = `
-            <div><strong>זוהה קובץ עבור חודש חסר (${missingHitMonths.join(", ")}) אצל ${escHtml(matchedEmp.name)}!</strong></div>
-            <div class="form-row" style="margin-top:8px;">
-              <a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">💬 שלח וואטסאפ למעסיק עכשיו</a>
-              <button class="small secondary" onclick="openEmployerModal(${matchedEmp.id})">פתח כרטיס מעסיק</button>
-            </div>
-          `;
-        } else {
-          fileAlertBox.style.display = "block";
-          fileAlertBox.className = "alert-box warn";
-          fileAlertBox.innerHTML = `הקובץ נבדק — לא נמצאה חפיפה לחודשים חסרים למעסיק מזוהה.`;
         }
+
+        fileAlertBox.style.display = "block";
+        fileAlertBox.className = isMissingMonth ? "alert-box" : "alert-box warn";
+        fileAlertBox.innerHTML = `
+          <div><strong>${isMissingMonth
+            ? `זוהה קובץ לחודש חסר (${primaryMonth}) אצל ${escHtml(matchedEmp.name)}${amountStr ? ` — סכום ${escHtml(amountStr)} ₪` : ""} — נוסחה הודעה אוטומטית:`
+            : `נוסחה הודעה אוטומטית לפי הקובץ${primaryMonth ? ` (חודש ${primaryMonth})` : ""}${amountStr ? ` — סכום ${escHtml(amountStr)} ₪` : ""}:`
+          }</strong></div>
+          <textarea id="autoDraftTextarea" class="draft-msg">${escHtml(draftedMessage)}</textarea>
+          <div class="form-row" style="margin-top:8px;">
+            <a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">💬 שלח וואטסאפ עם ההודעה</a>
+            <button class="small secondary" onclick="copyDraftMessage('autoDraftTextarea')">העתק הודעה</button>
+            ${matchedEmp ? `<button class="small secondary" onclick="openEmployerModal(${matchedEmp.id})">פתח כרטיס מעסיק</button>` : ""}
+          </div>
+        `;
       };
       reader.readAsText(file);
     }
