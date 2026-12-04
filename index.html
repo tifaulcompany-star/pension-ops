@@ -14,7 +14,7 @@
       color: #0f172a;
     }
     .app {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
       display: grid;
       gap: 18px;
@@ -37,7 +37,7 @@
     .subtitle { margin: 4px 0 0; color: #475569; font-size: 14px; }
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: 1.3fr 1fr;
       gap: 18px;
     }
     @media (max-width: 900px) {
@@ -54,11 +54,11 @@
       font-size: 14px;
       border-radius: 8px;
     }
-    input[type="text"], input[type="search"] {
+    input[type="text"], input[type="email"], input[type="tel"], input[type="search"] {
       padding: 9px 12px;
       border: 1px solid #cbd5e1;
       background: #fff;
-      min-width: 180px;
+      min-width: 165px;
     }
     button {
       padding: 9px 14px;
@@ -73,6 +73,8 @@
     button.secondary:hover { background: #334155; }
     button.success { background: #15803d; }
     button.success:hover { background: #166534; }
+    button.purple { background: #6d28d9; }
+    button.purple:hover { background: #5b21b6; }
     button.small { padding: 5px 10px; font-size: 12px; }
     .dropzone {
       border: 2px dashed #94a3b8;
@@ -125,6 +127,7 @@
     .b-miss { background: #fee2e2; color: #991b1b; }
     .b-chk  { background: #fef3c7; color: #92400e; }
     .status-bar { font-size: 13px; color: #334155; }
+    .muted { color: #64748b; font-size: 12px; }
 
     .modal-backdrop {
       position: fixed;
@@ -139,7 +142,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       background: #ffffff;
       border-radius: 14px;
       padding: 20px 22px;
@@ -147,10 +150,15 @@
       max-height: 90vh;
       overflow: auto;
     }
+    .modal-box.wide {
+      max-width: 1020px;
+    }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 12px;
       margin-bottom: 14px;
@@ -162,6 +170,25 @@
       padding: 6px 12px;
     }
     .close-btn:hover { background: #cbd5e1; }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 650px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .field-group input {
+      width: 100%;
+    }
     .months-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -187,6 +214,46 @@
       border-color: #fca5a5;
       color: #7f1d1d;
     }
+
+    .report-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .report-table th, .report-table td {
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .app, .no-print, .close-btn {
+        display: none !important;
+      }
+      #reportModal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .modal-box.wide {
+        max-width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -195,9 +262,10 @@
       <div class="header-row">
         <div>
           <h1>מעקב שידורים פנסיוניים — 2026</h1>
-          <div class="subtitle">לחץ על שורת מעסיק לפתיחת חלון עם כל הנתונים, הוסף מעסיקים, בדוק קבצים וסנכרן "שודר" מהמייל.</div>
+          <div class="subtitle">לחץ על שורת מעסיק לפתיחת חלון עם כל הנתונים, מייל וטלפון, הוספת מעסיקים, בדיקת קבצים וסנכרון "שודר" מהמייל.</div>
         </div>
         <div class="form-row">
+          <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
           <button class="success" onclick="syncFromCloud(false)">סנכרן מייל וענן עכשיו</button>
           <button class="secondary" onclick="saveAll(true)">שמור מצב</button>
         </div>
@@ -209,6 +277,8 @@
         <h2 style="margin:0 0 10px; font-size:17px;">הוספת מעסיק חדש</h2>
         <div class="form-row">
           <input type="text" id="newEmpName" placeholder="שם מעסיק / ח.פ." />
+          <input type="email" id="newEmpEmail" placeholder="מייל מעסיק / רו״ח" />
+          <input type="tel" id="newEmpPhone" placeholder="מספר טלפון" />
           <input type="text" id="newEmpMissing" placeholder="חודשים חסרים (למשל: 2, 8, 9)" />
           <button onclick="addEmployer()">+ הוסף מעסיק</button>
         </div>
@@ -227,7 +297,7 @@
 
     <div class="card">
       <div class="header-row" style="margin-bottom:12px;">
-        <input type="search" id="searchBox" placeholder="חיפוש מעסיק..." oninput="render()" />
+        <input type="search" id="searchBox" placeholder="חיפוש מעסיק, מייל או טלפון..." oninput="render()" />
         <div class="status-bar" id="statusBar">מוכן — נטען מצב שמור.</div>
       </div>
 
@@ -236,8 +306,10 @@
           <tr>
             <th style="width:50px;">#</th>
             <th>שם מעסיק</th>
-            <th style="width:210px;">חוסר בדיווחים / סטטוס</th>
-            <th style="width:160px;">פרטים</th>
+            <th>מייל</th>
+            <th>מספר טלפון</th>
+            <th style="width:180px;">חוסר בדיווחים / סטטוס</th>
+            <th style="width:150px;">פרטים</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
@@ -245,13 +317,25 @@
     </div>
   </div>
 
-  <div id="empModal" class="modal-backdrop" onclick="onBackdropClick(event)">
+  <div id="empModal" class="modal-backdrop" onclick="onBackdropClick(event, 'empModal')">
     <div class="modal-box">
       <div class="modal-head">
         <h2 id="modalTitle">פרטי מעסיק</h2>
-        <button class="close-btn" onclick="closeModal()">סגור ✕</button>
+        <button class="close-btn" onclick="closeModal('empModal')">סגור ✕</button>
       </div>
-      <div id="modalSummary" style="margin-bottom:10px; font-size:14px;"></div>
+      <div id="modalSummary" style="margin-bottom:12px; font-size:14px;"></div>
+
+      <div class="contact-grid">
+        <div class="field-group">
+          <label for="modalEmail">מייל</label>
+          <input type="email" id="modalEmail" placeholder="name@example.com" />
+        </div>
+        <div class="field-group">
+          <label for="modalPhone">מספר טלפון</label>
+          <input type="tel" id="modalPhone" placeholder="050-0000000" />
+        </div>
+      </div>
+
       <div style="font-size:13px; color:#475569;">לחץ על חודש כדי להחליף בין <strong>שודר</strong> ל<strong>חסר</strong>:</div>
       <div id="modalMonths" class="months-grid"></div>
       <div class="form-row" style="margin-top:10px;">
@@ -262,34 +346,60 @@
     </div>
   </div>
 
+  <div id="reportModal" class="modal-backdrop" onclick="onBackdropClick(event, 'reportModal')">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h2>מסמך ריכוז שידורים פנסיוניים — 2026 (כל המעסיקים)</h2>
+        <div class="form-row no-print">
+          <button class="success" onclick="window.print()">הדפס / שמור PDF</button>
+          <button class="close-btn" onclick="closeModal('reportModal')">סגור ✕</button>
+        </div>
+      </div>
+      <div class="report-meta" id="reportMeta"></div>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th style="width:45px;">#</th>
+            <th>מעסיק</th>
+            <th>מייל / טלפון</th>
+            <th>חודשים ששודרו</th>
+            <th>חודשים שלא שודרו / סטטוס</th>
+            <th>הערות</th>
+          </tr>
+        </thead>
+        <tbody id="reportTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "PENSION_OPS_2026_EXCEL_SYNC_V1";
+    const STORAGE_KEY = "PENSION_OPS_2026_CONTACT_SYNC_V1";
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec";
     const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
     const DEFAULT_EMPLOYERS = [
-      { id: 1,  name: "אחים אבו עביד",       missing: [2, 8, 9, 10, 11],             check: false, note: "" },
-      { id: 2,  name: "אלויסאם",             missing: [11],                          check: false, note: "" },
-      { id: 3,  name: "אמיר מכבסה",          missing: [9, 10, 11],                   check: false, note: "" },
-      { id: 4,  name: "אס אם סי",           missing: [11],                          check: false, note: "" },
-      { id: 5,  name: "המאם אחמד",           missing: [3, 4, 5, 6, 7, 8, 9, 10, 11], check: false, note: "" },
-      { id: 6,  name: "והב רכבים",           missing: [11],                          check: false, note: "" },
-      { id: 7,  name: "ראאד חדאד",           missing: [],                            check: true,  note: "לבדיקה" },
-      { id: 8,  name: "מ.פ פרזול",           missing: [],                            check: false, note: "הכל משודר" },
-      { id: 9,  name: "נגריית חשאן",         missing: [6, 8, 9, 10],                 check: false, note: "" },
-      { id: 10, name: "מיכאל עבוד",          missing: [11],                          check: false, note: "" },
-      { id: 11, name: "עלי עואבדי",          missing: [11],                          check: false, note: "" },
-      { id: 12, name: "עליאן לביב",          missing: [11],                          check: false, note: "" },
-      { id: 13, name: "סואעד פירות",         missing: [11],                          check: false, note: "" },
-      { id: 14, name: "פקטורי 5",            missing: [11],                          check: false, note: "" },
-      { id: 15, name: "תצוגת סונדוס",        missing: [11],                          check: false, note: "" },
-      { id: 16, name: "דלק לימון",           missing: [11],                          check: false, note: "" },
-      { id: 17, name: "רימון עבוד",          missing: [],                            check: true,  note: "לבדיקה" },
-      { id: 18, name: "פארמה פלוס",          missing: [11],                          check: false, note: "" },
-      { id: 19, name: "עמית השקעות",         missing: [11],                          check: false, note: "" },
-      { id: 20, name: "בונוס פיננסי",        missing: [],                            check: true,  note: "לבדיקה" },
-      { id: 21, name: "בית מרקחת אסראא",     missing: [11],                          check: false, note: "" },
-      { id: 22, name: "רם סטופ",             missing: [],                            check: true,  note: "לבדיקה" }
+      { id: 1,  name: "אחים אבו עביד",       email: "", phone: "", missing: [2, 8, 9, 10, 11],             check: false, note: "" },
+      { id: 2,  name: "אלויסאם",             email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 3,  name: "אמיר מכבסה",          email: "", phone: "", missing: [9, 10, 11],                   check: false, note: "" },
+      { id: 4,  name: "אס אם סי",           email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 5,  name: "המאם אחמד",           email: "", phone: "", missing: [3, 4, 5, 6, 7, 8, 9, 10, 11], check: false, note: "" },
+      { id: 6,  name: "והב רכבים",           email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 7,  name: "ראאד חדאד",           email: "", phone: "", missing: [],                            check: true,  note: "לבדיקה" },
+      { id: 8,  name: "מ.פ פרזול",           email: "", phone: "", missing: [],                            check: false, note: "הכל משודר" },
+      { id: 9,  name: "נגריית חשאן",         email: "", phone: "", missing: [6, 8, 9, 10],                 check: false, note: "" },
+      { id: 10, name: "מיכאל עבוד",          email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 11, name: "עלי עואבדי",          email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 12, name: "עליאן לביב",          email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 13, name: "סואעד פירות",         email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 14, name: "פקטורי 5",            email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 15, name: "תצוגת סונדוס",        email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 16, name: "דלק לימון",           email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 17, name: "רימון עבוד",          email: "", phone: "", missing: [],                            check: true,  note: "לבדיקה" },
+      { id: 18, name: "פארמה פלוס",          email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 19, name: "עמית השקעות",         email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 20, name: "בונוס פיננסי",        email: "", phone: "", missing: [],                            check: true,  note: "לבדיקה" },
+      { id: 21, name: "בית מרקחת אסראא",     email: "", phone: "", missing: [11],                          check: false, note: "" },
+      { id: 22, name: "רם סטופ",             email: "", phone: "", missing: [],                            check: true,  note: "לבדיקה" }
     ];
 
     function normalizeEmployer(emp, idx) {
@@ -299,6 +409,8 @@
       return {
         id: emp.id || idx + 1,
         name: String(emp.name || `מעסיק ${idx + 1}`).trim(),
+        email: String(emp.email || "").trim(),
+        phone: String(emp.phone || "").trim(),
         missing: missingArr,
         check: Boolean(emp.check),
         note: String(emp.note || "")
@@ -350,16 +462,22 @@
 
     function addEmployer() {
       const nameEl = document.getElementById("newEmpName");
+      const emailEl = document.getElementById("newEmpEmail");
+      const phoneEl = document.getElementById("newEmpPhone");
       const missEl = document.getElementById("newEmpMissing");
       const name = (nameEl.value || "").trim();
       if (!name) {
         setStatus("נא להזין שם מעסיק.");
         return;
       }
+      const email = (emailEl.value || "").trim();
+      const phone = (phoneEl.value || "").trim();
       const missing = parseMissingInput(missEl.value);
       const nextId = employers.reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
-      employers.push({ id: nextId, name, missing, check: false, note: "" });
+      employers.push({ id: nextId, name, email, phone, missing, check: false, note: "" });
       nameEl.value = "";
+      emailEl.value = "";
+      phoneEl.value = "";
       missEl.value = "";
       saveAll(false);
       render();
@@ -372,6 +490,8 @@
       activeModalId = emp.id;
       draftMissing = [...emp.missing];
       document.getElementById("modalTitle").textContent = `${emp.id}. ${emp.name}`;
+      document.getElementById("modalEmail").value = emp.email || "";
+      document.getElementById("modalPhone").value = emp.phone || "";
       document.getElementById("modalNote").value = emp.note || "";
       renderModalMonths(emp);
       document.getElementById("empModal").classList.add("open");
@@ -419,22 +539,72 @@
     function saveModalChanges() {
       const emp = employers.find(e => e.id === activeModalId);
       if (!emp) return;
+      emp.email = (document.getElementById("modalEmail").value || "").trim();
+      emp.phone = (document.getElementById("modalPhone").value || "").trim();
       emp.missing = [...draftMissing];
       emp.check = emp.missing.length === 0 ? false : emp.check;
       emp.note = (document.getElementById("modalNote").value || "").trim();
       saveAll(false);
       render();
-      closeModal();
+      closeModal("empModal");
       setStatus(`הנתונים של "${emp.name}" עודכנו.`);
     }
 
-    function closeModal() {
-      activeModalId = null;
-      document.getElementById("empModal").classList.remove("open");
+    function openSummaryReport() {
+      const nowStr = new Date().toLocaleString("he-IL");
+      const withMissing = employers.filter(e => e.missing.length > 0).length;
+      const toCheck = employers.filter(e => e.missing.length === 0 && e.check).length;
+      const allSent = employers.filter(e => e.missing.length === 0 && !e.check).length;
+
+      document.getElementById("reportMeta").innerHTML = `
+        <div><strong>סה"כ מעסיקים:</strong> ${employers.length}</div>
+        <div><strong>חוסרים קיימים:</strong> ${withMissing}</div>
+        <div><strong>לבדיקה:</strong> ${toCheck}</div>
+        <div><strong>ללא חוסרים:</strong> ${allSent}</div>
+        <div><strong>הופק בתאריך:</strong> ${escHtml(nowStr)}</div>
+      `;
+
+      const tbody = document.getElementById("reportTbody");
+      tbody.innerHTML = "";
+
+      for (const emp of employers) {
+        const sentMonths = emp.check && emp.missing.length === 0
+          ? "—"
+          : MONTHS.filter(m => !emp.missing.includes(m)).join(", ") || "אין";
+
+        let unSentText = "";
+        if (emp.missing.length > 0) {
+          unSentText = `לא שודרו: ${emp.missing.join(", ")}`;
+        } else if (emp.check) {
+          unSentText = "לבדיקה";
+        } else {
+          unSentText = "הכל שודר (אין חסרים)";
+        }
+
+        const contactText = [emp.email, emp.phone].filter(Boolean).join(" | ") || "—";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${emp.id}</td>
+          <td><strong>${escHtml(emp.name)}</strong></td>
+          <td>${escHtml(contactText)}</td>
+          <td>${escHtml(sentMonths)}</td>
+          <td>${escHtml(unSentText)}</td>
+          <td>${escHtml(emp.note || "—")}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("reportModal").classList.add("open");
     }
 
-    function onBackdropClick(ev) {
-      if (ev.target && ev.target.id === "empModal") closeModal();
+    function closeModal(modalId) {
+      if (modalId === "empModal") activeModalId = null;
+      document.getElementById(modalId).classList.remove("open");
+    }
+
+    function onBackdropClick(ev, modalId) {
+      if (ev.target && ev.target.id === modalId) closeModal(modalId);
     }
 
     function render() {
@@ -442,7 +612,13 @@
       const tbody = document.getElementById("tbody");
       tbody.innerHTML = "";
 
-      const filtered = employers.filter(e => !q || e.name.toLowerCase().includes(q));
+      const filtered = employers.filter(e =>
+        !q ||
+        e.name.toLowerCase().includes(q) ||
+        (e.email || "").toLowerCase().includes(q) ||
+        (e.phone || "").toLowerCase().includes(q)
+      );
+
       for (const emp of filtered) {
         let stateBadge = "";
         if (emp.missing.length > 0) {
@@ -458,12 +634,22 @@
         tr.onclick = () => openEmployerModal(emp.id);
         tr.innerHTML = `
           <td>${emp.id}</td>
-          <td><strong>${emp.name}</strong></td>
+          <td><strong>${escHtml(emp.name)}</strong></td>
+          <td>${emp.email ? escHtml(emp.email) : '<span class="muted">—</span>'}</td>
+          <td>${emp.phone ? escHtml(emp.phone) : '<span class="muted">—</span>'}</td>
           <td>${stateBadge}</td>
           <td><button class="small secondary" onclick="event.stopPropagation(); openEmployerModal(${emp.id})">פתח חלון נתונים</button></td>
         `;
         tbody.appendChild(tr);
       }
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     async function syncFromCloud(silent = false) {
@@ -479,6 +665,8 @@
           for (const remoteEmp of data.cloudState.employers) {
             const localEmp = employers.find(e => e.name === remoteEmp.name);
             if (!localEmp) continue;
+            if (remoteEmp.email && !localEmp.email) localEmp.email = remoteEmp.email;
+            if (remoteEmp.phone && !localEmp.phone) localEmp.phone = remoteEmp.phone;
             if (remoteEmp.months && typeof remoteEmp.months === "object") {
               for (const [ym, info] of Object.entries(remoteEmp.months)) {
                 if (info && info.status === "SENT") {
