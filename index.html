@@ -76,6 +76,8 @@
     button.secondary:hover { background: #334155; }
     button.success { background: #15803d; }
     button.success:hover { background: #166534; }
+    button.whatsapp { background: #16a34a; }
+    button.whatsapp:hover { background: #15803d; }
     button.purple { background: #6d28d9; }
     button.purple:hover { background: #5b21b6; }
     button.small { padding: 7px 11px; min-height: 36px; font-size: 13px; }
@@ -98,6 +100,11 @@
       background: #f0fdf4;
       color: #15803d;
       border-color: #bbf7d0;
+    }
+    .quick-link-btn.wa {
+      background: #dcfce7;
+      color: #14532d;
+      border-color: #86efac;
     }
     .dropzone {
       border: 2px dashed #94a3b8;
@@ -122,8 +129,23 @@
       border: 1px solid #e2e8f0;
       font-size: 13px;
       white-space: pre-wrap;
-      max-height: 150px;
+      max-height: 170px;
       overflow: auto;
+    }
+    .alert-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #14532d;
+      font-size: 13px;
+      display: none;
+    }
+    .alert-box.warn {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #78350f;
     }
     .table-wrap {
       width: 100%;
@@ -340,7 +362,7 @@
       <div class="header-row">
         <div>
           <h1>מעקב שידורים פנסיוניים — 2026</h1>
-          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, מייל וטלפון, הוספת מעסיקים, בדיקת קבצים ומסמך ריכוז להדפסה.</div>
+          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, הודעות וואטסאפ למעסיקים, ניתוח קבצים לחודשים חסרים ומסמך ריכוז להדפסה.</div>
         </div>
         <div class="form-row">
           <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
@@ -366,11 +388,20 @@
         <h2 style="margin:0 0 10px; font-size:17px;">גרירה / בדיקת קובץ (XML / DAT / CSV / TXT)</h2>
         <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
           <strong>גרור או בחר קובץ לבדיקה</strong>
-          <span>מזהה אוטומטית חודשים / מעסיק בקובץ</span>
+          <span>מזהה מעסיק, חודשים, ובודק אם הקובץ שייך לחודש חסר לדיווח</span>
           <input type="file" id="fileInput" style="display:none" accept=".xml,.dat,.csv,.txt,.json" />
         </div>
+        <div id="fileAlertBox" class="alert-box"></div>
         <div id="filePreview" class="file-result" style="display:none;"></div>
       </div>
+    </div>
+
+    <div id="pendingWaCard" class="card" style="display:none;">
+      <div class="header-row" style="margin-bottom:8px;">
+        <h2 style="margin:0; font-size:17px;">הודעות וואטסאפ שזוהו עבור קבצים בחודשים חסרים</h2>
+        <span class="muted">נוצרו אוטומטית כשקובץ תאם לחודש חסר</span>
+      </div>
+      <div id="pendingWaList" class="form-row"></div>
     </div>
 
     <div class="card">
@@ -421,6 +452,7 @@
       <div id="modalMonths" class="months-grid"></div>
       <div class="form-row" style="margin-top:10px;">
         <input type="text" id="modalNote" placeholder="הערה / סטטוס שידור..." style="flex:1;" oninput="scheduleModalAutoSave()" />
+        <button class="whatsapp" onclick="sendManualWhatsAppFromModal()">💬 שלח הודעת וואטסאפ</button>
         <button class="success" onclick="modalMarkAllSent(true)">סמן הכל כשודר</button>
         <button onclick="saveModalChanges(true)">שמור וסגור</button>
       </div>
@@ -515,10 +547,65 @@
     }
 
     let employers = loadInitialState();
+    let pendingWhatsAppList = [];
     let activeModalId = null;
     let draftMissing = [];
     let modalSaveTimer = null;
     let isSyncing = false;
+
+    function formatIsraeliWaPhone(rawPhone) {
+      let digits = String(rawPhone || "").replace(/[^\d]/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      if (digits.startsWith("0")) digits = "972" + digits.slice(1);
+      return digits;
+    }
+
+    function buildWhatsAppUrl(rawPhone, text) {
+      const waPhone = formatIsraeliWaPhone(rawPhone);
+      const encoded = encodeURIComponent(text || "");
+      return waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    }
+
+    function buildEmployerManualMessage(emp, specificMissingMonths = null) {
+      const miss = Array.isArray(specificMissingMonths) && specificMissingMonths.length > 0
+        ? specificMissingMonths
+        : emp.missing;
+      if (miss && miss.length > 0) {
+        return `שלום ${emp.name}, לתשומת ליבך — חסרים דיווחים פנסיוניים עבור חודש/ים: ${miss.join(", ")}. נשמח להשלמה/אישור לטיפול.`;
+      }
+      return `שלום ${emp.name}, עדכון מערכת התפעול הפנסיוני — נא לאשר סטטוס דיווח/שידור.`;
+    }
+
+    function sendManualWhatsAppFromModal() {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      const phoneInput = (document.getElementById("modalPhone").value || emp.phone || "").trim();
+      const msg = buildEmployerManualMessage({ ...emp, missing: draftMissing });
+      const url = buildWhatsAppUrl(phoneInput, msg);
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function renderPendingWhatsApp() {
+      const card = document.getElementById("pendingWaCard");
+      const listEl = document.getElementById("pendingWaList");
+      const activeItems = (pendingWhatsAppList || []).filter(item => item && !item.handled);
+      if (!activeItems.length) {
+        card.style.display = "none";
+        listEl.innerHTML = "";
+        return;
+      }
+      card.style.display = "block";
+      listEl.innerHTML = activeItems.map((item, idx) => {
+        const emp = employers.find(e => e.name === item.employerName);
+        const phone = (emp && emp.phone) || item.phone || "";
+        const msg = item.message || buildEmployerManualMessage({ name: item.employerName }, item.missingMonths);
+        const waUrl = buildWhatsAppUrl(phone, msg);
+        return `<a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">
+          💬 ${escHtml(item.employerName)} (חודשים חסרים: ${escHtml((item.missingMonths || []).join(", "))}) #${idx + 1}
+        </a>`;
+      }).join("");
+    }
 
     function pushCloudNow() {
       if (!WEB_APP_URL) return;
@@ -529,6 +616,7 @@
         body: JSON.stringify({
           cloudState: {
             employers,
+            pendingWhatsApp: pendingWhatsAppList,
             lastUpdated: Date.now()
           }
         })
@@ -592,6 +680,7 @@
     }
 
     function updateQuickActionsPreview() {
+      const emp = employers.find(e => e.id === activeModalId);
       const email = (document.getElementById("modalEmail").value || "").trim();
       const phone = (document.getElementById("modalPhone").value || "").trim();
       const cleanPhone = phone.replace(/[^\d+]/g, "");
@@ -602,6 +691,10 @@
       }
       if (email) {
         buttons.push(`<a class="quick-link-btn" href="mailto:${escAttr(email)}">✉️ שלח מייל</a>`);
+      }
+      if (emp) {
+        const waUrl = buildWhatsAppUrl(phone, buildEmployerManualMessage({ ...emp, missing: draftMissing }));
+        buttons.push(`<a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">💬 פתח וואטסאפ מוכן</a>`);
       }
       box.innerHTML = buttons.join("");
     }
@@ -637,6 +730,7 @@
           חודש ${m} — ${isMiss ? "חסר" : "שודר"}
         </div>`;
       }).join("");
+      updateQuickActionsPreview();
     }
 
     function applyDraftToEmployer(emp, shouldRenderTable = true) {
@@ -787,6 +881,7 @@
         `;
         tbody.appendChild(tr);
       }
+      renderPendingWhatsApp();
     }
 
     function escHtml(str) {
@@ -813,88 +908,94 @@
         const resp = await fetch(`${WEB_APP_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
         const data = await resp.json();
 
-        if (data && data.cloudState && Array.isArray(data.cloudState.employers)) {
-          let changed = false;
-
-          for (const remoteEmp of data.cloudState.employers) {
-            if (!remoteEmp || !remoteEmp.name) continue;
-            let localEmp = employers.find(e => e.name === remoteEmp.name);
-
-            if (!localEmp) {
-              const nextId = employers.reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
-              const remoteMissing = Array.isArray(remoteEmp.missing)
-                ? [...new Set(remoteEmp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
-                : [];
-              localEmp = normalizeEmployer({
-                id: remoteEmp.id || nextId,
-                name: remoteEmp.name,
-                email: remoteEmp.email || "",
-                phone: remoteEmp.phone || "",
-                missing: remoteMissing,
-                check: Boolean(remoteEmp.check),
-                note: remoteEmp.note || "",
-                updatedAt: remoteEmp.updatedAt || Date.now()
-              }, employers.length);
-              employers.push(localEmp);
-              changed = true;
-            } else {
-              const remoteTs = Number(remoteEmp.updatedAt) || 0;
-              const localTs = Number(localEmp.updatedAt) || 0;
-
-              if (remoteTs > localTs) {
-                if (typeof remoteEmp.email === "string" && remoteEmp.email !== localEmp.email) {
-                  localEmp.email = remoteEmp.email;
-                  changed = true;
-                }
-                if (typeof remoteEmp.phone === "string" && remoteEmp.phone !== localEmp.phone) {
-                  localEmp.phone = remoteEmp.phone;
-                  changed = true;
-                }
-                if (typeof remoteEmp.note === "string" && remoteEmp.note !== localEmp.note) {
-                  localEmp.note = remoteEmp.note;
-                  changed = true;
-                }
-                if (Array.isArray(remoteEmp.missing)) {
-                  const normRemMiss = [...new Set(remoteEmp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
-                  if (JSON.stringify(normRemMiss) !== JSON.stringify(localEmp.missing)) {
-                    localEmp.missing = normRemMiss;
-                    changed = true;
-                  }
-                }
-                if (typeof remoteEmp.check === "boolean" && remoteEmp.check !== localEmp.check) {
-                  localEmp.check = remoteEmp.check;
-                  changed = true;
-                }
-                localEmp.updatedAt = remoteTs;
-              } else {
-                if (remoteEmp.email && !localEmp.email) {
-                  localEmp.email = remoteEmp.email;
-                  changed = true;
-                }
-                if (remoteEmp.phone && !localEmp.phone) {
-                  localEmp.phone = remoteEmp.phone;
-                  changed = true;
-                }
-              }
-            }
-
-            if (remoteEmp.months && typeof remoteEmp.months === "object") {
-              for (const [ym, info] of Object.entries(remoteEmp.months)) {
-                if (info && info.status === "SENT") {
-                  const mNum = Number(ym.split("-")[1]);
-                  if (mNum >= 1 && mNum <= 12 && (localEmp.missing.includes(mNum) || localEmp.check)) {
-                    localEmp.missing = localEmp.missing.filter(x => x !== mNum);
-                    localEmp.check = false;
-                    localEmp.updatedAt = Math.max(Number(localEmp.updatedAt) || 0, Date.now());
-                    changed = true;
-                  }
-                }
-              }
-            }
+        if (data && data.cloudState) {
+          if (Array.isArray(data.cloudState.pendingWhatsApp)) {
+            pendingWhatsAppList = data.cloudState.pendingWhatsApp;
           }
 
-          if (changed) {
-            saveAll(false, false);
+          if (Array.isArray(data.cloudState.employers)) {
+            let changed = false;
+
+            for (const remoteEmp of data.cloudState.employers) {
+              if (!remoteEmp || !remoteEmp.name) continue;
+              let localEmp = employers.find(e => e.name === remoteEmp.name);
+
+              if (!localEmp) {
+                const nextId = employers.reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
+                const remoteMissing = Array.isArray(remoteEmp.missing)
+                  ? [...new Set(remoteEmp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
+                  : [];
+                localEmp = normalizeEmployer({
+                  id: remoteEmp.id || nextId,
+                  name: remoteEmp.name,
+                  email: remoteEmp.email || "",
+                  phone: remoteEmp.phone || "",
+                  missing: remoteMissing,
+                  check: Boolean(remoteEmp.check),
+                  note: remoteEmp.note || "",
+                  updatedAt: remoteEmp.updatedAt || Date.now()
+                }, employers.length);
+                employers.push(localEmp);
+                changed = true;
+              } else {
+                const remoteTs = Number(remoteEmp.updatedAt) || 0;
+                const localTs = Number(localEmp.updatedAt) || 0;
+
+                if (remoteTs > localTs) {
+                  if (typeof remoteEmp.email === "string" && remoteEmp.email !== localEmp.email) {
+                    localEmp.email = remoteEmp.email;
+                    changed = true;
+                  }
+                  if (typeof remoteEmp.phone === "string" && remoteEmp.phone !== localEmp.phone) {
+                    localEmp.phone = remoteEmp.phone;
+                    changed = true;
+                  }
+                  if (typeof remoteEmp.note === "string" && remoteEmp.note !== localEmp.note) {
+                    localEmp.note = remoteEmp.note;
+                    changed = true;
+                  }
+                  if (Array.isArray(remoteEmp.missing)) {
+                    const normRemMiss = [...new Set(remoteEmp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
+                    if (JSON.stringify(normRemMiss) !== JSON.stringify(localEmp.missing)) {
+                      localEmp.missing = normRemMiss;
+                      changed = true;
+                    }
+                  }
+                  if (typeof remoteEmp.check === "boolean" && remoteEmp.check !== localEmp.check) {
+                    localEmp.check = remoteEmp.check;
+                    changed = true;
+                  }
+                  localEmp.updatedAt = remoteTs;
+                } else {
+                  if (remoteEmp.email && !localEmp.email) {
+                    localEmp.email = remoteEmp.email;
+                    changed = true;
+                  }
+                  if (remoteEmp.phone && !localEmp.phone) {
+                    localEmp.phone = remoteEmp.phone;
+                    changed = true;
+                  }
+                }
+              }
+
+              if (remoteEmp.months && typeof remoteEmp.months === "object") {
+                for (const [ym, info] of Object.entries(remoteEmp.months)) {
+                  if (info && info.status === "SENT") {
+                    const mNum = Number(ym.split("-")[1]);
+                    if (mNum >= 1 && mNum <= 12 && (localEmp.missing.includes(mNum) || localEmp.check)) {
+                      localEmp.missing = localEmp.missing.filter(x => x !== mNum);
+                      localEmp.check = false;
+                      localEmp.updatedAt = Math.max(Number(localEmp.updatedAt) || 0, Date.now());
+                      changed = true;
+                    }
+                  }
+                }
+              }
+            }
+
+            if (changed) {
+              saveAll(false, false);
+            }
             render();
           }
 
@@ -910,6 +1011,7 @@
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("fileInput");
     const filePreview = document.getElementById("filePreview");
+    const fileAlertBox = document.getElementById("fileAlertBox");
 
     ["dragenter", "dragover"].forEach(ev => {
       dropzone.addEventListener(ev, e => {
@@ -936,18 +1038,57 @@
       const reader = new FileReader();
       reader.onload = () => {
         const text = String(reader.result || "");
-        const matchedEmp = employers.find(e => text.includes(e.name));
-        const monthMatches = [...text.matchAll(/\b2026-(0[1-9]|1[0-2])\b|\b(0?[1-9]|1[0-2])\/2026\b/g)]
-          .map(m => Number(m[1] || m[2]))
+        const combined = `${file.name}\n${text}`;
+        const matchedEmp = employers.find(e => combined.includes(e.name));
+        const monthMatches = [...combined.matchAll(/\b202\d-(0[1-9]|1[0-2])\b|\b(0?[1-9]|1[0-2])\/202\d\b|חודש\s*(0?[1-9]|1[0-2])\b/g)]
+          .map(m => Number(m[1] || m[2] || m[3]))
           .filter(n => n >= 1 && n <= 12);
         const uniqueMonths = [...new Set(monthMatches)].sort((a, b) => a - b);
+
+        let missingHitMonths = [];
+        if (matchedEmp && Array.isArray(matchedEmp.missing)) {
+          missingHitMonths = uniqueMonths.filter(m => matchedEmp.missing.includes(m));
+        }
 
         filePreview.style.display = "block";
         filePreview.textContent =
           `קובץ: ${file.name} (${file.size} בתים)\n` +
           `מעסיק מזוהה: ${matchedEmp ? matchedEmp.name : "לא זוהה אוטומטית"}\n` +
-          `חודשים שזוהו בקובץ: ${uniqueMonths.length ? uniqueMonths.join(", ") : "לא זוהו חודשים"}\n\n` +
+          `חודשים שזוהו בקובץ: ${uniqueMonths.length ? uniqueMonths.join(", ") : "לא זוהו חודשים"}\n` +
+          `חפיפה לחודשים חסרים: ${missingHitMonths.length ? missingHitMonths.join(", ") : "אין"}\n\n` +
           `תקציר תוכן:\n${text.slice(0, 300)}`;
+
+        if (matchedEmp && missingHitMonths.length > 0) {
+          const msg = `שלום ${matchedEmp.name}, זוהה קובץ (${file.name}) עבור חודש/ים חסר/ים לדיווח: ${missingHitMonths.join(", ")}. נא לאשר/להשלים טיפול.`;
+          const waUrl = buildWhatsAppUrl(matchedEmp.phone, msg);
+
+          pendingWhatsAppList.unshift({
+            key: `${matchedEmp.name}|${missingHitMonths.join(",")}|${file.name}|${Date.now()}`,
+            employerName: matchedEmp.name,
+            phone: matchedEmp.phone || "",
+            missingMonths: missingHitMonths,
+            fileName: file.name,
+            message: msg,
+            createdAt: Date.now(),
+            handled: false
+          });
+          saveAll(false, true);
+          renderPendingWhatsApp();
+
+          fileAlertBox.style.display = "block";
+          fileAlertBox.className = "alert-box";
+          fileAlertBox.innerHTML = `
+            <div><strong>זוהה קובץ עבור חודש חסר (${missingHitMonths.join(", ")}) אצל ${escHtml(matchedEmp.name)}!</strong></div>
+            <div class="form-row" style="margin-top:8px;">
+              <a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">💬 שלח וואטסאפ למעסיק עכשיו</a>
+              <button class="small secondary" onclick="openEmployerModal(${matchedEmp.id})">פתח כרטיס מעסיק</button>
+            </div>
+          `;
+        } else {
+          fileAlertBox.style.display = "block";
+          fileAlertBox.className = "alert-box warn";
+          fileAlertBox.innerHTML = `הקובץ נבדק — לא נמצאה חפיפה לחודשים חסרים למעסיק מזוהה.`;
+        }
       };
       reader.readAsText(file);
     }
