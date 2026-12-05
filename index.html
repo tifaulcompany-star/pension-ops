@@ -108,6 +108,8 @@
     button.whatsapp:hover { background: #15803d; }
     button.purple { background: #6d28d9; }
     button.purple:hover { background: #5b21b6; }
+    button.warn-btn { background: #d97706; }
+    button.warn-btn:hover { background: #b45309; }
     button.small { padding: 7px 11px; min-height: 36px; font-size: 13px; }
     .quick-link-btn {
       display: inline-flex;
@@ -199,10 +201,12 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      margin: 1px 2px;
     }
     .b-sent { background: #dcfce7; color: #166534; }
     .b-miss { background: #fee2e2; color: #991b1b; }
     .b-chk  { background: #fef3c7; color: #92400e; }
+    .b-xfer { background: #fef08a; color: #854d0e; border: 1px solid #facc15; }
     .status-bar { font-size: 13px; color: #334155; }
     .muted { color: #64748b; font-size: 12px; }
 
@@ -280,6 +284,7 @@
       padding: 10px 8px;
       min-height: 44px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       border: 1px solid #cbd5e1;
@@ -288,6 +293,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      gap: 2px;
     }
     .m-btn.sent {
       background: #dcfce7;
@@ -298,6 +304,15 @@
       background: #fee2e2;
       border-color: #fca5a5;
       color: #7f1d1d;
+    }
+    .m-btn.xfer {
+      background: #fef08a;
+      border-color: #eab308;
+      color: #713f12;
+    }
+    .m-sub {
+      font-size: 10px;
+      font-weight: 600;
     }
 
     .report-meta {
@@ -390,7 +405,7 @@
       <div class="header-row">
         <div>
           <h1>מעקב שידורים פנסיוניים — 2026</h1>
-          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, ניסוח הודעה אוטומטי לפי קובץ או לפי מעסיק נבחר (חודש וסכום), מייל וטלפון, ומסמך ריכוז להדפסה.</div>
+          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, ניסוח הודעה אוטומטי לפי קובץ או לפי מעסיק נבחר (חודש וסכום), מייל וטלפון, סימון העברה חסרה ומסמך ריכוז להדפסה.</div>
         </div>
         <div class="form-row">
           <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
@@ -446,7 +461,7 @@
               <th>שם מעסיק</th>
               <th>מייל</th>
               <th>מספר טלפון</th>
-              <th style="width:180px;">חוסר בדיווחים / סטטוס</th>
+              <th style="width:220px;">חוסר בדיווחים / סטטוס</th>
               <th style="width:150px;">פרטים</th>
             </tr>
           </thead>
@@ -508,6 +523,7 @@
         <div class="form-row" style="margin-top:8px;">
           <button class="whatsapp" onclick="sendComposerWhatsApp()">💬 שלח וואטסאפ</button>
           <button class="small secondary" onclick="copyDraftMessage('composerMessage')">העתק הודעה</button>
+          <button class="small warn-btn" onclick="togglePendingTransferForComposerMonth()">הועלה למערכת — רק צריך העברה</button>
         </div>
       </div>
 
@@ -581,12 +597,16 @@
       const missingArr = Array.isArray(emp.missing)
         ? [...new Set(emp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
         : [];
+      const pendingXferArr = Array.isArray(emp.pendingTransferMonths)
+        ? [...new Set(emp.pendingTransferMonths.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
+        : [];
       return {
         id: emp.id || idx + 1,
         name: String(emp.name || `מעסיק ${idx + 1}`).trim(),
         email: String(emp.email || "").trim(),
         phone: String(emp.phone || "").trim(),
         missing: missingArr,
+        pendingTransferMonths: pendingXferArr,
         check: Boolean(emp.check),
         note: String(emp.note || ""),
         lastFileAmount: emp.lastFileAmount ? String(emp.lastFileAmount) : "",
@@ -612,6 +632,7 @@
     let pendingWhatsAppList = [];
     let activeModalId = null;
     let draftMissing = [];
+    let draftPendingTransfer = [];
     let modalSaveTimer = null;
     let isSyncing = false;
 
@@ -738,6 +759,7 @@
         email,
         phone,
         missing,
+        pendingTransferMonths: [],
         check: false,
         note: "",
         lastFileAmount: "",
@@ -780,6 +802,7 @@
       if (!emp) return;
       activeModalId = emp.id;
       draftMissing = [...emp.missing];
+      draftPendingTransfer = [...(emp.pendingTransferMonths || [])];
       document.getElementById("modalTitle").textContent = `${emp.id}. ${emp.name}`;
       document.getElementById("modalEmail").value = emp.email || "";
       document.getElementById("modalPhone").value = emp.phone || "";
@@ -797,19 +820,34 @@
 
     function renderModalMonths(emp) {
       const summary = document.getElementById("modalSummary");
+      const parts = [];
       if (emp.check && draftMissing.length === 0) {
-        summary.innerHTML = `<span class="badge b-chk">סטטוס: לבדיקה ?</span>`;
+        parts.push(`<span class="badge b-chk">סטטוס: לבדיקה ?</span>`);
       } else if (draftMissing.length === 0) {
-        summary.innerHTML = `<span class="badge b-sent">סטטוס: הכל משודר</span>`;
+        parts.push(`<span class="badge b-sent">סטטוס: הכל משודר</span>`);
       } else {
-        summary.innerHTML = `<span class="badge b-miss">חוסר בדיווחים: ${draftMissing.join(", ")}</span>`;
+        parts.push(`<span class="badge b-miss">חוסר בדיווחים: ${draftMissing.join(", ")}</span>`);
       }
+      if (draftPendingTransfer.length > 0) {
+        parts.push(`<span class="badge b-xfer">הועלה למערכת — צריך העברה (חודש ${draftPendingTransfer.join(", ")})</span>`);
+      }
+      summary.innerHTML = parts.join(" ");
 
       const container = document.getElementById("modalMonths");
       container.innerHTML = MONTHS.map(m => {
         const isMiss = draftMissing.includes(m);
-        return `<div class="m-btn ${isMiss ? "miss" : "sent"}" onclick="toggleDraftMonth(${m})">
-          חודש ${m} — ${isMiss ? "חסר" : "שודר"}
+        const isXfer = draftPendingTransfer.includes(m);
+        let cls = isMiss ? "miss" : "sent";
+        let stateLabel = isMiss ? "חסר" : "שודר";
+        let subLabel = "";
+        if (isXfer) {
+          cls = "xfer";
+          stateLabel = "צריך העברה";
+          subLabel = `<span class="m-sub">הועלה למערכת</span>`;
+        }
+        return `<div class="m-btn ${cls}" onclick="toggleDraftMonth(${m})">
+          <span>חודש ${m} — ${stateLabel}</span>
+          ${subLabel}
         </div>`;
       }).join("");
       updateQuickActionsPreview();
@@ -820,6 +858,7 @@
       emp.email = (document.getElementById("modalEmail").value || "").trim();
       emp.phone = (document.getElementById("modalPhone").value || "").trim();
       emp.missing = [...draftMissing];
+      emp.pendingTransferMonths = [...draftPendingTransfer];
       emp.check = emp.missing.length === 0 ? false : emp.check;
       emp.note = (document.getElementById("modalNote").value || "").trim();
       emp.lastFileMonth = Number(document.getElementById("composerMonth").value) || emp.lastFileMonth || 0;
@@ -845,6 +884,7 @@
       const idx = draftMissing.indexOf(m);
       if (idx >= 0) {
         draftMissing.splice(idx, 1);
+        draftPendingTransfer = draftPendingTransfer.filter(x => x !== m);
       } else {
         draftMissing.push(m);
         draftMissing.sort((a, b) => a - b);
@@ -854,10 +894,33 @@
       setStatus(`חודש ${m} עודכן ונשמר עבור "${emp.name}".`);
     }
 
+    function togglePendingTransferForComposerMonth() {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      const m = Number(document.getElementById("composerMonth").value) || 11;
+      const idx = draftPendingTransfer.indexOf(m);
+      if (idx >= 0) {
+        draftPendingTransfer.splice(idx, 1);
+        setStatus(`הוסר סימון "צריך העברה" לחודש ${m} עבור "${emp.name}".`);
+      } else {
+        draftPendingTransfer.push(m);
+        draftPendingTransfer.sort((a, b) => a - b);
+        if (!draftMissing.includes(m)) {
+          draftMissing.push(m);
+          draftMissing.sort((a, b) => a - b);
+        }
+        document.getElementById("modalNote").value = `חודש ${m}: הועלה למערכת — רק צריך העברה`;
+        setStatus(`סומן לחודש ${m}: הועלה למערכת — רק צריך העברה.`);
+      }
+      renderModalMonths(emp);
+      applyDraftToEmployer(emp, true);
+    }
+
     function modalMarkAllSent(keepOpen = true) {
       const emp = employers.find(e => e.id === activeModalId);
       if (!emp) return;
       draftMissing = [];
+      draftPendingTransfer = [];
       renderModalMonths(emp);
       applyDraftToEmployer(emp, true);
       setStatus(`כל החודשים של "${emp.name}" סומנו כשודר ונשמרו.`);
@@ -876,12 +939,14 @@
     function openSummaryReport() {
       const nowStr = new Date().toLocaleString("he-IL");
       const withMissing = employers.filter(e => e.missing.length > 0).length;
+      const withXfer = employers.filter(e => (e.pendingTransferMonths || []).length > 0).length;
       const toCheck = employers.filter(e => e.missing.length === 0 && e.check).length;
       const allSent = employers.filter(e => e.missing.length === 0 && !e.check).length;
 
       document.getElementById("reportMeta").innerHTML = `
         <div><strong>סה"כ מעסיקים:</strong> ${employers.length}</div>
         <div><strong>חוסרים קיימים:</strong> ${withMissing}</div>
+        <div><strong>צריך העברה:</strong> ${withXfer}</div>
         <div><strong>לבדיקה:</strong> ${toCheck}</div>
         <div><strong>ללא חוסרים:</strong> ${allSent}</div>
         <div><strong>הופק בתאריך:</strong> ${escHtml(nowStr)}</div>
@@ -902,6 +967,10 @@
           unSentText = "לבדיקה";
         } else {
           unSentText = "הכל שודר (אין חסרים)";
+        }
+
+        if ((emp.pendingTransferMonths || []).length > 0) {
+          unSentText += ` | הועלה למערכת — רק צריך העברה (חודש ${emp.pendingTransferMonths.join(", ")})`;
         }
 
         const contactText = [emp.email, emp.phone].filter(Boolean).join(" | ") || "—";
@@ -943,13 +1012,17 @@
       );
 
       for (const emp of filtered) {
-        let stateBadge = "";
+        const badges = [];
         if (emp.missing.length > 0) {
-          stateBadge = `<span class="badge b-miss">${emp.missing.join(", ")}</span>`;
+          badges.push(`<span class="badge b-miss">חסר: ${emp.missing.join(", ")}</span>`);
         } else if (emp.check) {
-          stateBadge = `<span class="badge b-chk">לבדיקה</span>`;
+          badges.push(`<span class="badge b-chk">לבדיקה</span>`);
         } else {
-          stateBadge = `<span class="badge b-sent">הכל משודר</span>`;
+          badges.push(`<span class="badge b-sent">הכל משודר</span>`);
+        }
+
+        if ((emp.pendingTransferMonths || []).length > 0) {
+          badges.push(`<span class="badge b-xfer">הועלה למערכת — צריך העברה (${emp.pendingTransferMonths.join(", ")})</span>`);
         }
 
         const tr = document.createElement("tr");
@@ -960,7 +1033,7 @@
           <td data-label="מעסיק"><strong>${escHtml(emp.name)}</strong></td>
           <td data-label="מייל">${emp.email ? escHtml(emp.email) : '<span class="muted">—</span>'}</td>
           <td data-label="טלפון">${emp.phone ? escHtml(emp.phone) : '<span class="muted">—</span>'}</td>
-          <td data-label="סטטוס">${stateBadge}</td>
+          <td data-label="סטטוס">${badges.join(" ")}</td>
           <td><button class="small secondary" onclick="event.stopPropagation(); openEmployerModal(${emp.id})">פתח חלון נתונים</button></td>
         `;
         tbody.appendChild(tr);
@@ -1009,12 +1082,16 @@
                 const remoteMissing = Array.isArray(remoteEmp.missing)
                   ? [...new Set(remoteEmp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
                   : [];
+                const remotePendingXfer = Array.isArray(remoteEmp.pendingTransferMonths)
+                  ? [...new Set(remoteEmp.pendingTransferMonths.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
+                  : [];
                 localEmp = normalizeEmployer({
                   id: remoteEmp.id || nextId,
                   name: remoteEmp.name,
                   email: remoteEmp.email || "",
                   phone: remoteEmp.phone || "",
                   missing: remoteMissing,
+                  pendingTransferMonths: remotePendingXfer,
                   check: Boolean(remoteEmp.check),
                   note: remoteEmp.note || "",
                   updatedAt: remoteEmp.updatedAt || Date.now()
@@ -1045,6 +1122,13 @@
                       changed = true;
                     }
                   }
+                  if (Array.isArray(remoteEmp.pendingTransferMonths)) {
+                    const normRemXfer = [...new Set(remoteEmp.pendingTransferMonths.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
+                    if (JSON.stringify(normRemXfer) !== JSON.stringify(localEmp.pendingTransferMonths || [])) {
+                      localEmp.pendingTransferMonths = normRemXfer;
+                      changed = true;
+                    }
+                  }
                   if (typeof remoteEmp.check === "boolean" && remoteEmp.check !== localEmp.check) {
                     localEmp.check = remoteEmp.check;
                     changed = true;
@@ -1064,12 +1148,26 @@
 
               if (remoteEmp.months && typeof remoteEmp.months === "object") {
                 for (const [ym, info] of Object.entries(remoteEmp.months)) {
+                  const mNum = Number(ym.split("-")[1]);
+                  if (!(mNum >= 1 && mNum <= 12)) continue;
                   if (info && info.status === "SENT") {
-                    const mNum = Number(ym.split("-")[1]);
-                    if (mNum >= 1 && mNum <= 12 && (localEmp.missing.includes(mNum) || localEmp.check)) {
+                    if (localEmp.missing.includes(mNum) || (localEmp.pendingTransferMonths || []).includes(mNum) || localEmp.check) {
                       localEmp.missing = localEmp.missing.filter(x => x !== mNum);
+                      localEmp.pendingTransferMonths = (localEmp.pendingTransferMonths || []).filter(x => x !== mNum);
                       localEmp.check = false;
                       localEmp.updatedAt = Math.max(Number(localEmp.updatedAt) || 0, Date.now());
+                      changed = true;
+                    }
+                  } else if (info && info.status === "PENDING_TRANSFER") {
+                    if (!Array.isArray(localEmp.pendingTransferMonths)) localEmp.pendingTransferMonths = [];
+                    if (!localEmp.pendingTransferMonths.includes(mNum)) {
+                      localEmp.pendingTransferMonths.push(mNum);
+                      localEmp.pendingTransferMonths.sort((a, b) => a - b);
+                      changed = true;
+                    }
+                    if (!localEmp.missing.includes(mNum)) {
+                      localEmp.missing.push(mNum);
+                      localEmp.missing.sort((a, b) => a - b);
                       changed = true;
                     }
                   }
@@ -1093,15 +1191,15 @@
     }
 
     function extractAmountFromText(text) {
-      const xmlTagTotals = [];
-      for (const m of text.matchAll(/<(?:[A-Za-z0-9_]*:)?(?:Sachar|Schum|Hafkada|Tashlum|Total|Amount|Sum)[^>]*>([\d,]+(?:\.\d{1,2})?)<\/(?:[A-Za-z0-9_]*:)?(?:Sachar|Schum|Hafkada|Tashlum|Total|Amount|Sum)>/gi)) {
+      const sumTags = [];
+      for (const m of text.matchAll(/<(?:[A-Za-z0-9_]*:)?(?:Sach-Hafkadot|SachHafkadot|TotalHafkadot|TotalTashlum|TotalSum|TotalAmount|Total|Sum|Amount|Schum)[^>]*>([\d,]+(?:\.\d{1,2})?)<\/(?:[A-Za-z0-9_]*:)?(?:Sach-Hafkadot|SachHafkadot|TotalHafkadot|TotalTashlum|TotalSum|TotalAmount|Total|Sum|Amount|Schum)>/gi)) {
         const num = Number(String(m[1]).replace(/,/g, ""));
         if (Number.isFinite(num) && num >= 10 && num < 100000000) {
-          xmlTagTotals.push(num);
+          sumTags.push(num);
         }
       }
-      if (xmlTagTotals.length > 0) {
-        const best = Math.max(...xmlTagTotals);
+      if (sumTags.length > 0) {
+        const best = Math.max(...sumTags);
         return best.toLocaleString("en-US", {
           minimumFractionDigits: best % 1 !== 0 ? 2 : 0,
           maximumFractionDigits: 2
@@ -1109,7 +1207,7 @@
       }
 
       const candidates = [];
-      const labeledMatches = text.matchAll(/(?:סכום|סה["״]?כ|לתשלום|סך הכל|total|amount|sum|שווי)[^\d\n]{0,25}([\d,]+(?:\.\d{1,2})?)/gi);
+      const labeledMatches = text.matchAll(/(?:סכום\s*כולל|סכום|סה["״]?כ|לתשלום|סך הכל|total|amount|sum|שווי)[^\d\n]{0,25}([\d,]+(?:\.\d{1,2})?)/gi);
       for (const m of labeledMatches) {
         const num = Number(String(m[1]).replace(/,/g, ""));
         if (Number.isFinite(num) && num >= 10 && num < 100000000) {
@@ -1220,7 +1318,7 @@
           `קובץ: ${file.name} (${file.size} בתים)\n` +
           `מעסיק מזוהה: ${matchedEmp ? matchedEmp.name : "לא זוהה אוטומטית"}\n` +
           `חודש שזוהה: ${primaryMonth ? `חודש ${primaryMonth}` : "לא זוהה חודש"}\n` +
-          `סכום שזוהה: ${amountStr ? `${amountStr} ₪` : "לא זוהה סכום"}\n\n` +
+          `סכום כולל שזוהה: ${amountStr ? `${amountStr} ₪` : "לא זוהה סכום"}\n\n` +
           `תקציר תוכן:\n${text.slice(0, 260)}`;
 
         const waUrl = buildWhatsAppUrl(matchedEmp ? matchedEmp.phone : "", draftedMessage);
@@ -1245,8 +1343,8 @@
         fileAlertBox.className = isMissingMonth ? "alert-box" : "alert-box warn";
         fileAlertBox.innerHTML = `
           <div><strong>${isMissingMonth
-            ? `זוהה קובץ לחודש חסר (${primaryMonth}) אצל ${escHtml(matchedEmp.name)}${amountStr ? ` — סכום ${escHtml(amountStr)} ₪` : ""} — נוסחה הודעה אוטומטית:`
-            : `נוסחה הודעה אוטומטית לפי הקובץ${primaryMonth ? ` (חודש ${primaryMonth})` : ""}${amountStr ? ` — סכום ${escHtml(amountStr)} ₪` : ""}:`
+            ? `זוהה קובץ לחודש חסר (${primaryMonth}) אצל ${escHtml(matchedEmp.name)}${amountStr ? ` — סכום כולל ${escHtml(amountStr)} ₪` : ""} — נוסחה הודעה אוטומטית:`
+            : `נוסחה הודעה אוטומטית לפי הקובץ${primaryMonth ? ` (חודש ${primaryMonth})` : ""}${amountStr ? ` — סכום כולל ${escHtml(amountStr)} ₪` : ""}:`
           }</strong></div>
           <textarea id="autoDraftTextarea" class="draft-msg">${escHtml(draftedMessage)}</textarea>
           <div class="form-row" style="margin-top:8px;">
