@@ -50,6 +50,15 @@
       flex-wrap: wrap;
       align-items: center;
     }
+    .bulk-mail-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
     input, button, textarea, select {
       font-family: inherit;
       font-size: 15px;
@@ -61,6 +70,16 @@
       background: #fff;
       min-width: 150px;
       flex: 1 1 160px;
+    }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #1d4ed8;
+    }
+    select.compact-select {
+      min-width: 125px;
+      flex: 0 0 auto;
     }
     textarea.draft-msg {
       width: 100%;
@@ -100,6 +119,7 @@
       cursor: pointer;
     }
     button:hover { background: #1e40af; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.secondary { background: #475569; }
     button.secondary:hover { background: #334155; }
     button.success { background: #15803d; }
@@ -110,6 +130,8 @@
     button.purple:hover { background: #5b21b6; }
     button.warn-btn { background: #d97706; }
     button.warn-btn:hover { background: #b45309; }
+    button.mail-btn { background: #0369a1; }
+    button.mail-btn:hover { background: #075985; }
     button.small { padding: 7px 11px; min-height: 36px; font-size: 13px; }
     .quick-link-btn {
       display: inline-flex;
@@ -405,7 +427,7 @@
       <div class="header-row">
         <div>
           <h1>מעקב שידורים פנסיוניים — 2026</h1>
-          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, ניסוח הודעה אוטומטי לפי קובץ או לפי מעסיק נבחר (חודש וסכום), מייל וטלפון, סימון העברה חסרה ומסמך ריכוז להדפסה.</div>
+          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, שליחת בקשת xml + רשימת פיזור אוטומטית מהשרת, הודעות וואטסאפ, סימון העברה חסרה ומסמך ריכוז להדפסה.</div>
         </div>
         <div class="form-row">
           <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
@@ -424,6 +446,28 @@
           <input type="tel" id="newEmpPhone" placeholder="מספר טלפון" />
           <input type="text" id="newEmpMissing" placeholder="חודשים חסרים (למשל: 2, 8, 9)" />
           <button onclick="addEmployer()">+ הוסף מעסיק</button>
+        </div>
+
+        <div class="bulk-mail-row">
+          <strong style="font-size:14px;">שליחה אוטומטית (xml + רשימת פיזור):</strong>
+          <select id="bulkRequestMonth" class="compact-select">
+            <option value="1">חודש 1</option>
+            <option value="2">חודש 2</option>
+            <option value="3">חודש 3</option>
+            <option value="4">חודש 4</option>
+            <option value="5">חודש 5</option>
+            <option value="6">חודש 6</option>
+            <option value="7">חודש 7</option>
+            <option value="8">חודש 8</option>
+            <option value="9">חודש 9</option>
+            <option value="10">חודש 10</option>
+            <option value="11" selected>חודש 11</option>
+            <option value="12">חודש 12</option>
+          </select>
+          <button class="small secondary" onclick="toggleSelectAllFiltered(true)">בחר הכל</button>
+          <button class="small secondary" onclick="toggleSelectAllFiltered(false)">נקה בחירה</button>
+          <button id="autoSendBtn" class="mail-btn" onclick="sendAutoEmailRequests()">📤 שלח מסומנים אוטומטית</button>
+          <span class="muted" id="selectedCountLabel">0 נבחרו</span>
         </div>
       </div>
 
@@ -457,7 +501,10 @@
         <table>
           <thead>
             <tr>
-              <th style="width:50px;">#</th>
+              <th style="width:42px; text-align:center;">
+                <input type="checkbox" id="selectAllHeaderCb" onchange="toggleSelectAllFiltered(this.checked)" title="בחר את כל המוצגים" />
+              </th>
+              <th style="width:46px;">#</th>
               <th>שם מעסיק</th>
               <th>מייל</th>
               <th>מספר טלפון</th>
@@ -482,8 +529,8 @@
 
       <div class="contact-grid">
         <div class="field-group">
-          <label for="modalEmail">מייל</label>
-          <input type="email" id="modalEmail" placeholder="name@example.com" oninput="updateQuickActionsPreview(); scheduleModalAutoSave()" />
+          <label for="modalEmail">מייל (מעסיק / רו״ח)</label>
+          <input type="email" id="modalEmail" placeholder="name@example.com" oninput="refreshModalMailComposer(); updateQuickActionsPreview(); scheduleModalAutoSave()" />
         </div>
         <div class="field-group">
           <label for="modalPhone">מספר טלפון</label>
@@ -495,7 +542,39 @@
       <div id="modalMonths" class="months-grid"></div>
 
       <div class="composer-box">
-        <strong style="font-size:14px;">ניסוח הודעה למעסיק</strong>
+        <strong style="font-size:14px;">שליחה אוטומטית של בקשת קובץ xml + רשימת פיזור</strong>
+        <div class="composer-grid">
+          <div class="field-group">
+            <label for="mailReqMonth">חודש רלוונטי לבקשה</label>
+            <select id="mailReqMonth" onchange="refreshModalMailComposer()">
+              <option value="1">חודש 1</option>
+              <option value="2">חודש 2</option>
+              <option value="3">חודש 3</option>
+              <option value="4">חודש 4</option>
+              <option value="5">חודש 5</option>
+              <option value="6">חודש 6</option>
+              <option value="7">חודש 7</option>
+              <option value="8">חודש 8</option>
+              <option value="9">חודש 9</option>
+              <option value="10">חודש 10</option>
+              <option value="11" selected>חודש 11</option>
+              <option value="12">חודש 12</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>נמען</label>
+            <input type="text" id="mailReqRecipientPreview" readonly style="background:#f1f5f9; color:#334155;" />
+          </div>
+        </div>
+        <textarea id="mailReqMessage" class="draft-msg" style="min-height:74px;"></textarea>
+        <div class="form-row" style="margin-top:8px;">
+          <button class="mail-btn" onclick="sendSingleEmployerAutoMail()">📤 שלח מייל אוטומטי</button>
+          <button class="small secondary" onclick="copyDraftMessage('mailReqMessage')">העתק נוסח</button>
+        </div>
+      </div>
+
+      <div class="composer-box">
+        <strong style="font-size:14px;">ניסוח הודעת וואטסאפ למעסיק</strong>
         <div class="composer-grid">
           <div class="field-group">
             <label for="composerMonth">חודש</label>
@@ -630,11 +709,143 @@
 
     let employers = loadInitialState();
     let pendingWhatsAppList = [];
+    let selectedEmployerIds = new Set();
     let activeModalId = null;
     let draftMissing = [];
     let draftPendingTransfer = [];
     let modalSaveTimer = null;
     let isSyncing = false;
+
+    function composeXmlRequestBody(employerName, monthNum) {
+      const targetName = employerName || "מעסיק";
+      const monthText = monthNum || "___";
+      return `שלום רב, אודה לקבלת קובץ xml + רשימת פיזור עבור חודש ${monthText} ל-${targetName}.`;
+    }
+
+    function updateSelectedCountLabel() {
+      const lbl = document.getElementById("selectedCountLabel");
+      if (lbl) {
+        lbl.textContent = `${selectedEmployerIds.size} נבחרו`;
+      }
+    }
+
+    function toggleEmployerSelection(empId, checked) {
+      if (checked) {
+        selectedEmployerIds.add(Number(empId));
+      } else {
+        selectedEmployerIds.delete(Number(empId));
+      }
+      updateSelectedCountLabel();
+    }
+
+    function getFilteredEmployers() {
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      return employers.filter(e =>
+        !q ||
+        e.name.toLowerCase().includes(q) ||
+        (e.email || "").toLowerCase().includes(q) ||
+        (e.phone || "").toLowerCase().includes(q)
+      );
+    }
+
+    function toggleSelectAllFiltered(checked) {
+      const filtered = getFilteredEmployers();
+      for (const emp of filtered) {
+        if (checked) {
+          selectedEmployerIds.add(Number(emp.id));
+        } else {
+          selectedEmployerIds.delete(Number(emp.id));
+        }
+      }
+      const headerCb = document.getElementById("selectAllHeaderCb");
+      if (headerCb) headerCb.checked = Boolean(checked);
+      render();
+    }
+
+    async function postXmlRequestBatch(items) {
+      await fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "sendXmlRequests",
+          items
+        })
+      });
+    }
+
+    async function sendAutoEmailRequests() {
+      if (!WEB_APP_URL) {
+        setStatus("חסרה כתובת Web App לשליחה אוטומטית.");
+        return;
+      }
+      const monthVal = Number(document.getElementById("bulkRequestMonth").value) || 11;
+      const chosen = employers.filter(e => selectedEmployerIds.has(Number(e.id)));
+      if (chosen.length === 0) {
+        setStatus("סמן לפחות מעסיק אחד בצ'קבוקס לפני לחיצה על שלח.");
+        return;
+      }
+
+      const validItems = chosen
+        .filter(e => String(e.email || "").trim().length > 0)
+        .map(e => ({
+          employerId: e.id,
+          employerName: e.name,
+          email: String(e.email || "").trim(),
+          month: monthVal
+        }));
+
+      const skippedNoEmail = chosen.length - validItems.length;
+      if (validItems.length === 0) {
+        setStatus("למעסיקים שסימנת אין כתובת מייל מעודכנת.");
+        return;
+      }
+
+      const btn = document.getElementById("autoSendBtn");
+      if (btn) btn.disabled = true;
+      try {
+        setStatus(`שולח אוטומטית ${validItems.length} בקשות לחודש ${monthVal}...`);
+        await postXmlRequestBatch(validItems);
+        const skipNote = skippedNoEmail > 0 ? ` (${skippedNoEmail} דולגו ללא מייל)` : "";
+        setStatus(`נשלחה בקשת שליחה אוטומטית עבור ${validItems.length} מעסיקים לחודש ${monthVal}${skipNote}.`);
+      } catch (e) {
+        setStatus("אירעה תקלה בשליחת הבקשה לשרת.");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function refreshModalMailComposer() {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      const monthVal = Number(document.getElementById("mailReqMonth").value) || 11;
+      const emailVal = (document.getElementById("modalEmail").value || emp.email || "").trim();
+      document.getElementById("mailReqRecipientPreview").value = emailVal || "לא הוזן מייל";
+      document.getElementById("mailReqMessage").value = composeXmlRequestBody(emp.name, monthVal);
+    }
+
+    async function sendSingleEmployerAutoMail() {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      const emailVal = (document.getElementById("modalEmail").value || emp.email || "").trim();
+      const monthVal = Number(document.getElementById("mailReqMonth").value) || 11;
+      if (!emailVal) {
+        setStatus(`נא להזין מייל עבור "${emp.name}" לפני שליחה.`);
+        return;
+      }
+      try {
+        setStatus(`שולח מייל אוטומטי עבור "${emp.name}" (חודש ${monthVal})...`);
+        await postXmlRequestBatch([{
+          employerId: emp.id,
+          employerName: emp.name,
+          email: emailVal,
+          month: monthVal
+        }]);
+        setStatus(`נשלח מייל אוטומטי אל ${emailVal} עבור חודש ${monthVal} (${emp.name}).`);
+      } catch (e) {
+        setStatus("אירעה תקלה בשליחת המייל האוטומטי.");
+      }
+    }
 
     function getEmployerBadges(emp) {
       const xferList = [...new Set((emp.pendingTransferMonths || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
@@ -807,7 +1018,7 @@
         buttons.push(`<a class="quick-link-btn green" href="tel:${escAttr(cleanPhone)}">📞 חייג (${escHtml(phone)})</a>`);
       }
       if (email) {
-        buttons.push(`<a class="quick-link-btn" href="mailto:${escAttr(email)}">✉️ שלח מייל</a>`);
+        buttons.push(`<span class="quick-link-btn">✉️ ${escHtml(email)}</span>`);
       }
       if (emp) {
         const mVal = Number(document.getElementById("composerMonth").value) || 11;
@@ -830,10 +1041,12 @@
       document.getElementById("modalNote").value = emp.note || "";
 
       const defaultMonth = emp.lastFileMonth || (draftPendingTransfer.length > 0 ? draftPendingTransfer[0] : (draftMissing.length > 0 ? draftMissing[0] : 11));
+      document.getElementById("mailReqMonth").value = String(defaultMonth);
       document.getElementById("composerMonth").value = String(defaultMonth);
       document.getElementById("composerAmount").value = emp.lastFileAmount || "";
 
       renderModalMonths(emp);
+      refreshModalMailComposer();
       refreshModalComposer();
       updateQuickActionsPreview();
       document.getElementById("empModal").classList.add("open");
@@ -1021,23 +1234,21 @@
     }
 
     function render() {
-      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
       const tbody = document.getElementById("tbody");
       tbody.innerHTML = "";
 
-      const filtered = employers.filter(e =>
-        !q ||
-        e.name.toLowerCase().includes(q) ||
-        (e.email || "").toLowerCase().includes(q) ||
-        (e.phone || "").toLowerCase().includes(q)
-      );
+      const filtered = getFilteredEmployers();
 
       for (const emp of filtered) {
         const badges = getEmployerBadges(emp);
+        const isChecked = selectedEmployerIds.has(Number(emp.id));
         const tr = document.createElement("tr");
         tr.className = "emp-row";
         tr.onclick = () => openEmployerModal(emp.id);
         tr.innerHTML = `
+          <td style="text-align:center;" onclick="event.stopPropagation()">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleEmployerSelection(${emp.id}, this.checked)" />
+          </td>
           <td data-label="#">${emp.id}</td>
           <td data-label="מעסיק"><strong>${escHtml(emp.name)}</strong></td>
           <td data-label="מייל">${emp.email ? escHtml(emp.email) : '<span class="muted">—</span>'}</td>
@@ -1047,6 +1258,7 @@
         `;
         tbody.appendChild(tr);
       }
+      updateSelectedCountLabel();
       renderPendingWhatsApp();
     }
 
