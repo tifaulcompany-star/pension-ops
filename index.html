@@ -461,7 +461,7 @@
               <th>שם מעסיק</th>
               <th>מייל</th>
               <th>מספר טלפון</th>
-              <th style="width:220px;">חוסר בדיווחים / סטטוס</th>
+              <th style="width:240px;">חוסר בדיווחים / סטטוס</th>
               <th style="width:150px;">פרטים</th>
             </tr>
           </thead>
@@ -808,7 +808,7 @@
       document.getElementById("modalPhone").value = emp.phone || "";
       document.getElementById("modalNote").value = emp.note || "";
 
-      const defaultMonth = emp.lastFileMonth || (draftMissing.length > 0 ? draftMissing[0] : 11);
+      const defaultMonth = emp.lastFileMonth || (draftPendingTransfer.length > 0 ? draftPendingTransfer[0] : (draftMissing.length > 0 ? draftMissing[0] : 11));
       document.getElementById("composerMonth").value = String(defaultMonth);
       document.getElementById("composerAmount").value = emp.lastFileAmount || "";
 
@@ -821,15 +821,15 @@
     function renderModalMonths(emp) {
       const summary = document.getElementById("modalSummary");
       const parts = [];
+      if (draftPendingTransfer.length > 0) {
+        parts.push(`<span class="badge b-xfer">לא שודר באמת — הועלה למערכת וצריך העברה (חודש ${draftPendingTransfer.join(", ")})</span>`);
+      }
       if (emp.check && draftMissing.length === 0) {
         parts.push(`<span class="badge b-chk">סטטוס: לבדיקה ?</span>`);
       } else if (draftMissing.length === 0) {
         parts.push(`<span class="badge b-sent">סטטוס: הכל משודר</span>`);
       } else {
-        parts.push(`<span class="badge b-miss">חוסר בדיווחים: ${draftMissing.join(", ")}</span>`);
-      }
-      if (draftPendingTransfer.length > 0) {
-        parts.push(`<span class="badge b-xfer">הועלה למערכת — צריך העברה (חודש ${draftPendingTransfer.join(", ")})</span>`);
+        parts.push(`<span class="badge b-miss">לא שודרו: ${draftMissing.join(", ")}</span>`);
       }
       summary.innerHTML = parts.join(" ");
 
@@ -838,11 +838,11 @@
         const isMiss = draftMissing.includes(m);
         const isXfer = draftPendingTransfer.includes(m);
         let cls = isMiss ? "miss" : "sent";
-        let stateLabel = isMiss ? "חסר" : "שודר";
+        let stateLabel = isMiss ? "לא שודר" : "שודר";
         let subLabel = "";
         if (isXfer) {
           cls = "xfer";
-          stateLabel = "צריך העברה";
+          stateLabel = "לא שודר — צריך העברה";
           subLabel = `<span class="m-sub">הועלה למערכת</span>`;
         }
         return `<div class="m-btn ${cls}" onclick="toggleDraftMonth(${m})">
@@ -901,7 +901,7 @@
       const idx = draftPendingTransfer.indexOf(m);
       if (idx >= 0) {
         draftPendingTransfer.splice(idx, 1);
-        setStatus(`הוסר סימון "צריך העברה" לחודש ${m} עבור "${emp.name}".`);
+        setStatus(`הוסר סימון "לא שודר — צריך העברה" לחודש ${m} עבור "${emp.name}".`);
       } else {
         draftPendingTransfer.push(m);
         draftPendingTransfer.sort((a, b) => a - b);
@@ -909,8 +909,8 @@
           draftMissing.push(m);
           draftMissing.sort((a, b) => a - b);
         }
-        document.getElementById("modalNote").value = `חודש ${m}: הועלה למערכת — רק צריך העברה`;
-        setStatus(`סומן לחודש ${m}: הועלה למערכת — רק צריך העברה.`);
+        document.getElementById("modalNote").value = `חודש ${m}: לא שודר באמת — הועלה למערכת וצריך העברה`;
+        setStatus(`סומן לחודש ${m}: לא שודר באמת — הועלה למערכת וצריך העברה.`);
       }
       renderModalMonths(emp);
       applyDraftToEmployer(emp, true);
@@ -946,7 +946,7 @@
       document.getElementById("reportMeta").innerHTML = `
         <div><strong>סה"כ מעסיקים:</strong> ${employers.length}</div>
         <div><strong>חוסרים קיימים:</strong> ${withMissing}</div>
-        <div><strong>צריך העברה:</strong> ${withXfer}</div>
+        <div><strong>לא שודר — צריך העברה:</strong> ${withXfer}</div>
         <div><strong>לבדיקה:</strong> ${toCheck}</div>
         <div><strong>ללא חוסרים:</strong> ${allSent}</div>
         <div><strong>הופק בתאריך:</strong> ${escHtml(nowStr)}</div>
@@ -970,7 +970,7 @@
         }
 
         if ((emp.pendingTransferMonths || []).length > 0) {
-          unSentText += ` | הועלה למערכת — רק צריך העברה (חודש ${emp.pendingTransferMonths.join(", ")})`;
+          unSentText += ` | לא שודר באמת — הועלה למערכת וצריך העברה (חודש ${emp.pendingTransferMonths.join(", ")})`;
         }
 
         const contactText = [emp.email, emp.phone].filter(Boolean).join(" | ") || "—";
@@ -1012,17 +1012,21 @@
       );
 
       for (const emp of filtered) {
+        const xferList = emp.pendingTransferMonths || [];
+        const regularMiss = emp.missing.filter(m => !xferList.includes(m));
         const badges = [];
-        if (emp.missing.length > 0) {
-          badges.push(`<span class="badge b-miss">חסר: ${emp.missing.join(", ")}</span>`);
-        } else if (emp.check) {
-          badges.push(`<span class="badge b-chk">לבדיקה</span>`);
-        } else {
-          badges.push(`<span class="badge b-sent">הכל משודר</span>`);
-        }
 
-        if ((emp.pendingTransferMonths || []).length > 0) {
-          badges.push(`<span class="badge b-xfer">הועלה למערכת — צריך העברה (${emp.pendingTransferMonths.join(", ")})</span>`);
+        if (xferList.length > 0) {
+          badges.push(`<span class="badge b-xfer">לא שודר — צריך העברה (${xferList.join(", ")})</span>`);
+        }
+        if (regularMiss.length > 0) {
+          badges.push(`<span class="badge b-miss">חסר: ${regularMiss.join(", ")}</span>`);
+        } else if (xferList.length === 0) {
+          if (emp.check) {
+            badges.push(`<span class="badge b-chk">לבדיקה</span>`);
+          } else {
+            badges.push(`<span class="badge b-sent">הכל משודר</span>`);
+          }
         }
 
         const tr = document.createElement("tr");
@@ -1150,15 +1154,7 @@
                 for (const [ym, info] of Object.entries(remoteEmp.months)) {
                   const mNum = Number(ym.split("-")[1]);
                   if (!(mNum >= 1 && mNum <= 12)) continue;
-                  if (info && info.status === "SENT") {
-                    if (localEmp.missing.includes(mNum) || (localEmp.pendingTransferMonths || []).includes(mNum) || localEmp.check) {
-                      localEmp.missing = localEmp.missing.filter(x => x !== mNum);
-                      localEmp.pendingTransferMonths = (localEmp.pendingTransferMonths || []).filter(x => x !== mNum);
-                      localEmp.check = false;
-                      localEmp.updatedAt = Math.max(Number(localEmp.updatedAt) || 0, Date.now());
-                      changed = true;
-                    }
-                  } else if (info && info.status === "PENDING_TRANSFER") {
+                  if (info && info.status === "PENDING_TRANSFER") {
                     if (!Array.isArray(localEmp.pendingTransferMonths)) localEmp.pendingTransferMonths = [];
                     if (!localEmp.pendingTransferMonths.includes(mNum)) {
                       localEmp.pendingTransferMonths.push(mNum);
@@ -1168,6 +1164,13 @@
                     if (!localEmp.missing.includes(mNum)) {
                       localEmp.missing.push(mNum);
                       localEmp.missing.sort((a, b) => a - b);
+                      changed = true;
+                    }
+                  } else if (info && info.status === "SENT" && !(localEmp.pendingTransferMonths || []).includes(mNum)) {
+                    if (localEmp.missing.includes(mNum) || localEmp.check) {
+                      localEmp.missing = localEmp.missing.filter(x => x !== mNum);
+                      localEmp.check = false;
+                      localEmp.updatedAt = Math.max(Number(localEmp.updatedAt) || 0, Date.now());
                       changed = true;
                     }
                   }
