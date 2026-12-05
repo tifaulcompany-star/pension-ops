@@ -92,6 +92,9 @@
       line-height: 1.5;
       margin-top: 8px;
       resize: vertical;
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
     }
     .composer-box {
       margin-top: 12px;
@@ -381,7 +384,7 @@
         gap: 8px;
       }
       tbody tr.emp-row td:first-child {
-        display: none;
+        justify-content: flex-start;
       }
       tbody tr.emp-row td[data-label]::before {
         content: attr(data-label) ":";
@@ -646,6 +649,7 @@
     const STORAGE_KEY = "PENSION_OPS_2026_CONTACT_SYNC_V1";
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec";
     const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    const RLM = "\u200F";
 
     const DEFAULT_EMPLOYERS = [
       { id: 1,  name: "אחים אבו עביד",       email: "", phone: "", missing: [2, 8, 9, 10, 11],             check: false, note: "" },
@@ -719,7 +723,7 @@
     function composeXmlRequestBody(employerName, monthNum) {
       const targetName = employerName || "מעסיק";
       const monthText = monthNum || "___";
-      return `שלום רב, אודה לקבלת קובץ xml + רשימת פיזור עבור חודש ${monthText} ל-${targetName}.`;
+      return `${RLM}שלום רב, אודה לקבלת קובץ xml + רשימת פיזור עבור חודש ${monthText} ל-${targetName}.`;
     }
 
     function updateSelectedCountLabel() {
@@ -889,7 +893,7 @@
         ? (cleanAmount.includes("₪") ? cleanAmount : `${cleanAmount} ₪`)
         : "___ ₪";
       const monthDisplay = monthNum ? `${monthNum}` : "___";
-      return `שלום ${targetName}, הסכום שצריך להעביר הוא ${amountDisplay} עבור חודש ${monthDisplay}.\nאחרי שתבצע העברה, אשמח שתשלח צילום מסך.\nתודה!`;
+      return `${RLM}שלום ${targetName}, הסכום שצריך להעביר הוא ${amountDisplay} עבור חודש ${monthDisplay}.\n${RLM}אחרי שתבצע העברה, אשמח שתשלח צילום מסך.\n${RLM}תודה!`;
     }
 
     function refreshModalComposer() {
