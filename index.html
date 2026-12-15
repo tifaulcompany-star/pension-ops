@@ -340,6 +340,13 @@
       font-weight: 600;
     }
 
+    .report-mail-box {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+    }
     .report-meta {
       display: flex;
       justify-content: space-between;
@@ -541,6 +548,11 @@
         </div>
       </div>
 
+      <div class="form-row" style="margin-bottom:8px;">
+        <button class="small warn-btn" onclick="markEmployerForCheckOnly()">🔍 סמן כ"לבדיקה"</button>
+        <span class="muted">מסמן את המעסיק כ"לבדיקה" ללא תלות בחודשים שודרו/לא שודרו</span>
+      </div>
+
       <div style="font-size:13px; color:#475569;">לחץ על חודש כדי להחליף בין <strong>שודר</strong> ל<strong>לא שודר</strong> (נשמר אוטומטית):</div>
       <div id="modalMonths" class="months-grid"></div>
 
@@ -626,6 +638,24 @@
           <button class="close-btn" onclick="closeModal('reportModal')">סגור ✕</button>
         </div>
       </div>
+
+      <div class="report-mail-box no-print">
+        <div style="font-size:14px; font-weight:700; margin-bottom:8px;">שליחת הדוח המרוכז למיילים:</div>
+        <div class="form-row">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="repMailTifaul" checked />
+            tifaul.company@gmail.com
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="repMailBahaa" checked />
+            bahaa.misrad@gmail.com
+          </label>
+          <input type="text" id="repExtraEmails" placeholder="מיילים נוספים (מופרדים בפסיק)..." style="flex:1 1 220px;" />
+          <button id="sendReportMailBtn" class="mail-btn" onclick="sendSummaryReportEmail()">📤 שלח דוח</button>
+        </div>
+        <div id="reportMailStatus" class="muted" style="margin-top:6px;"></div>
+      </div>
+
       <div class="report-meta" id="reportMeta"></div>
       <div class="table-wrap">
         <table class="report-table">
@@ -717,8 +747,10 @@
     let activeModalId = null;
     let draftMissing = [];
     let draftPendingTransfer = [];
+    let draftCheckOnly = false;
     let modalSaveTimer = null;
     let isSyncing = false;
+    let latestReportPayload = null;
 
     function composeXmlRequestBody(employerName, monthNum) {
       const targetName = employerName || "מעסיק";
@@ -852,6 +884,9 @@
     }
 
     function getEmployerBadges(emp) {
+      if (emp.check) {
+        return [`<span class="badge b-chk">לבדיקה</span>`];
+      }
       const xferList = [...new Set((emp.pendingTransferMonths || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
       const missList = [...new Set((emp.missing || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
       const regularMiss = missList.filter(m => !xferList.includes(m));
@@ -863,11 +898,7 @@
       if (regularMiss.length > 0) {
         badges.push(`<span class="badge b-miss">לא שודר: ${regularMiss.join(", ")}</span>`);
       } else if (xferList.length === 0) {
-        if (emp.check) {
-          badges.push(`<span class="badge b-chk">לבדיקה</span>`);
-        } else {
-          badges.push(`<span class="badge b-sent">הכל משודר</span>`);
-        }
+        badges.push(`<span class="badge b-sent">הכל משודר</span>`);
       }
       return badges;
     }
@@ -1037,8 +1068,9 @@
       const emp = employers.find(e => e.id === empId);
       if (!emp) return;
       activeModalId = emp.id;
-      draftMissing = [...emp.missing];
-      draftPendingTransfer = [...(emp.pendingTransferMonths || [])];
+      draftCheckOnly = Boolean(emp.check);
+      draftMissing = draftCheckOnly ? [] : [...emp.missing];
+      draftPendingTransfer = draftCheckOnly ? [] : [...(emp.pendingTransferMonths || [])];
       document.getElementById("modalTitle").textContent = `${emp.id}. ${emp.name}`;
       document.getElementById("modalEmail").value = emp.email || "";
       document.getElementById("modalPhone").value = emp.phone || "";
@@ -1058,27 +1090,32 @@
 
     function renderModalMonths(emp) {
       const summary = document.getElementById("modalSummary");
-      const parts = [];
-      if (draftPendingTransfer.length > 0) {
-        parts.push(`<span class="badge b-xfer">לא שודר — צריך העברה (חודש ${draftPendingTransfer.join(", ")})</span>`);
-      }
-      if (emp.check && draftMissing.length === 0) {
-        parts.push(`<span class="badge b-chk">סטטוס: לבדיקה ?</span>`);
-      } else if (draftMissing.length === 0) {
-        parts.push(`<span class="badge b-sent">סטטוס: הכל משודר</span>`);
+      if (draftCheckOnly) {
+        summary.innerHTML = `<span class="badge b-chk">סטטוס: לבדיקה</span>`;
       } else {
-        parts.push(`<span class="badge b-miss">לא שודרו: ${draftMissing.join(", ")}</span>`);
+        const parts = [];
+        if (draftPendingTransfer.length > 0) {
+          parts.push(`<span class="badge b-xfer">לא שודר — צריך העברה (חודש ${draftPendingTransfer.join(", ")})</span>`);
+        }
+        if (draftMissing.length === 0) {
+          parts.push(`<span class="badge b-sent">סטטוס: הכל משודר</span>`);
+        } else {
+          parts.push(`<span class="badge b-miss">לא שודרו: ${draftMissing.join(", ")}</span>`);
+        }
+        summary.innerHTML = parts.join(" ");
       }
-      summary.innerHTML = parts.join(" ");
 
       const container = document.getElementById("modalMonths");
       container.innerHTML = MONTHS.map(m => {
-        const isMiss = draftMissing.includes(m);
-        const isXfer = draftPendingTransfer.includes(m);
+        const isMiss = !draftCheckOnly && draftMissing.includes(m);
+        const isXfer = !draftCheckOnly && draftPendingTransfer.includes(m);
         let cls = isMiss ? "miss" : "sent";
         let stateLabel = isMiss ? "לא שודר" : "שודר";
         let subLabel = "";
-        if (isXfer) {
+        if (draftCheckOnly) {
+          cls = "sent";
+          stateLabel = "לבדיקה";
+        } else if (isXfer) {
           cls = "xfer";
           stateLabel = "לא שודר — צריך העברה";
           subLabel = `<span class="m-sub">הועלה למערכת</span>`;
@@ -1095,15 +1132,27 @@
       if (!emp) return;
       emp.email = (document.getElementById("modalEmail").value || "").trim();
       emp.phone = (document.getElementById("modalPhone").value || "").trim();
-      emp.missing = [...draftMissing];
-      emp.pendingTransferMonths = [...draftPendingTransfer];
-      emp.check = emp.missing.length === 0 ? false : emp.check;
+      emp.check = Boolean(draftCheckOnly);
+      emp.missing = draftCheckOnly ? [] : [...draftMissing];
+      emp.pendingTransferMonths = draftCheckOnly ? [] : [...draftPendingTransfer];
       emp.note = (document.getElementById("modalNote").value || "").trim();
       emp.lastFileMonth = Number(document.getElementById("composerMonth").value) || emp.lastFileMonth || 0;
       emp.lastFileAmount = (document.getElementById("composerAmount").value || "").trim();
       emp.updatedAt = Date.now();
       saveAll(false, true);
       if (shouldRenderTable) render();
+    }
+
+    function markEmployerForCheckOnly() {
+      const emp = employers.find(e => e.id === activeModalId);
+      if (!emp) return;
+      draftCheckOnly = true;
+      draftMissing = [];
+      draftPendingTransfer = [];
+      document.getElementById("modalNote").value = "לבדיקה";
+      renderModalMonths(emp);
+      applyDraftToEmployer(emp, true);
+      setStatus(`"${emp.name}" סומן כ"לבדיקה".`);
     }
 
     function scheduleModalAutoSave() {
@@ -1119,6 +1168,18 @@
     function toggleDraftMonth(m) {
       const emp = employers.find(e => e.id === activeModalId);
       if (!emp) return;
+      if (draftCheckOnly) {
+        draftCheckOnly = false;
+        draftMissing = [m];
+        draftPendingTransfer = [];
+        if (document.getElementById("modalNote").value.trim() === "לבדיקה") {
+          document.getElementById("modalNote").value = "";
+        }
+        renderModalMonths(emp);
+        applyDraftToEmployer(emp, true);
+        setStatus(`הוסר מצב "לבדיקה" וסומן חודש ${m} כ"לא שודר" עבור "${emp.name}".`);
+        return;
+      }
       const idx = draftMissing.indexOf(m);
       if (idx >= 0) {
         draftMissing.splice(idx, 1);
@@ -1135,6 +1196,7 @@
     function togglePendingTransferForComposerMonth() {
       const emp = employers.find(e => e.id === activeModalId);
       if (!emp) return;
+      draftCheckOnly = false;
       const m = Number(document.getElementById("composerMonth").value) || 11;
       const idx = draftPendingTransfer.indexOf(m);
       if (idx >= 0) {
@@ -1157,8 +1219,12 @@
     function modalMarkAllSent(keepOpen = true) {
       const emp = employers.find(e => e.id === activeModalId);
       if (!emp) return;
+      draftCheckOnly = false;
       draftMissing = [];
       draftPendingTransfer = [];
+      if (document.getElementById("modalNote").value.trim() === "לבדיקה") {
+        document.getElementById("modalNote").value = "";
+      }
       renderModalMonths(emp);
       applyDraftToEmployer(emp, true);
       setStatus(`כל החודשים של "${emp.name}" סומנו כשודר ונשמרו.`);
@@ -1176,10 +1242,98 @@
 
     function openSummaryReport() {
       const nowStr = new Date().toLocaleString("he-IL");
-      const withMissing = employers.filter(e => e.missing.length > 0).length;
-      const withXfer = employers.filter(e => (e.pendingTransferMonths || []).length > 0).length;
-      const toCheck = employers.filter(e => e.missing.length === 0 && e.check).length;
-      const allSent = employers.filter(e => e.missing.length === 0 && !e.check).length;
+      let withMissing = 0;
+      let withXfer = 0;
+      let toCheck = 0;
+      let allSent = 0;
+      let cleanedNotes = false;
+
+      const tbody = document.getElementById("reportTbody");
+      tbody.innerHTML = "";
+      const reportRows = [];
+
+      for (const emp of employers) {
+        const isCheck = Boolean(emp.check);
+        const missingClean = isCheck
+          ? []
+          : [...new Set((emp.missing || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
+        const xferClean = isCheck
+          ? []
+          : [...new Set((emp.pendingTransferMonths || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
+        const isAllSent = !isCheck && missingClean.length === 0 && xferClean.length === 0;
+
+        let noteText = String(emp.note || "").trim();
+        if ((isAllSent || isCheck) && noteText.includes("צריך העברה")) {
+          noteText = isCheck ? "לבדיקה" : "";
+          emp.note = noteText;
+          cleanedNotes = true;
+        }
+        if (isCheck && !noteText) {
+          noteText = "לבדיקה";
+        }
+
+        if (isCheck) {
+          toCheck++;
+        } else {
+          if (missingClean.length > 0) withMissing++;
+          if (xferClean.length > 0) withXfer++;
+          if (isAllSent) allSent++;
+        }
+
+        const sentMonths = isCheck
+          ? "—"
+          : (MONTHS.filter(m => !missingClean.includes(m)).join(", ") || "אין");
+
+        let unSentText = "";
+        if (isCheck) {
+          unSentText = "לבדיקה";
+        } else if (missingClean.length > 0) {
+          unSentText = `לא שודרו: ${missingClean.join(", ")}`;
+        } else {
+          unSentText = "הכל משודר";
+        }
+
+        if (!isCheck && xferClean.length > 0) {
+          unSentText += ` | לא שודר — צריך העברה (חודש ${xferClean.join(", ")})`;
+        }
+
+        const contactText = [emp.email, emp.phone].filter(Boolean).join(" | ") || "—";
+
+        reportRows.push({
+          id: emp.id,
+          name: emp.name,
+          contact: contactText,
+          sentMonths,
+          statusText: unSentText,
+          note: noteText || "—"
+        });
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${emp.id}</td>
+          <td><strong>${escHtml(emp.name)}</strong></td>
+          <td>${escHtml(contactText)}</td>
+          <td>${escHtml(sentMonths)}</td>
+          <td>${escHtml(unSentText)}</td>
+          <td>${escHtml(noteText || "—")}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      if (cleanedNotes) {
+        saveAll(false, true);
+        render();
+      }
+
+      const metaObj = {
+        total: employers.length,
+        withMissing,
+        withXfer,
+        toCheck,
+        allSent,
+        generatedAt: nowStr
+      };
+      latestReportPayload = { meta: metaObj, rows: reportRows };
 
       document.getElementById("reportMeta").innerHTML = `
         <div><strong>סה"כ מעסיקים:</strong> ${employers.length}</div>
@@ -1190,42 +1344,63 @@
         <div><strong>הופק בתאריך:</strong> ${escHtml(nowStr)}</div>
       `;
 
-      const tbody = document.getElementById("reportTbody");
-      tbody.innerHTML = "";
+      document.getElementById("reportMailStatus").textContent = "";
+      document.getElementById("reportModal").classList.add("open");
+    }
 
-      for (const emp of employers) {
-        const sentMonths = emp.check && emp.missing.length === 0
-          ? "—"
-          : MONTHS.filter(m => !emp.missing.includes(m)).join(", ") || "אין";
-
-        let unSentText = "";
-        if (emp.missing.length > 0) {
-          unSentText = `לא שודרו: ${emp.missing.join(", ")}`;
-        } else if (emp.check) {
-          unSentText = "לבדיקה";
-        } else {
-          unSentText = "הכל משודר";
-        }
-
-        if ((emp.pendingTransferMonths || []).length > 0) {
-          unSentText += ` | לא שודר — צריך העברה (חודש ${emp.pendingTransferMonths.join(", ")})`;
-        }
-
-        const contactText = [emp.email, emp.phone].filter(Boolean).join(" | ") || "—";
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${emp.id}</td>
-          <td><strong>${escHtml(emp.name)}</strong></td>
-          <td>${escHtml(contactText)}</td>
-          <td>${escHtml(sentMonths)}</td>
-          <td>${escHtml(unSentText)}</td>
-          <td>${escHtml(emp.note || "—")}</td>
-        `;
-        tbody.appendChild(tr);
+    async function sendSummaryReportEmail() {
+      if (!WEB_APP_URL) {
+        document.getElementById("reportMailStatus").textContent = "חסרה כתובת Web App לשליחת הדוח.";
+        return;
+      }
+      if (!latestReportPayload) {
+        openSummaryReport();
       }
 
-      document.getElementById("reportModal").classList.add("open");
+      const recipients = [];
+      if (document.getElementById("repMailTifaul")?.checked) {
+        recipients.push("tifaul.company@gmail.com");
+      }
+      if (document.getElementById("repMailBahaa")?.checked) {
+        recipients.push("bahaa.misrad@gmail.com");
+      }
+
+      const extraRaw = (document.getElementById("repExtraEmails")?.value || "").trim();
+      if (extraRaw) {
+        for (const part of extraRaw.split(/[,;\s]+/)) {
+          const clean = part.trim();
+          if (clean && clean.includes("@") && !recipients.includes(clean)) {
+            recipients.push(clean);
+          }
+        }
+      }
+
+      if (recipients.length === 0) {
+        document.getElementById("reportMailStatus").textContent = "בחר לפחות מייל אחד או הקלד כתובת מייל תקינה.";
+        return;
+      }
+
+      const btn = document.getElementById("sendReportMailBtn");
+      const statusEl = document.getElementById("reportMailStatus");
+      if (btn) btn.disabled = true;
+      try {
+        statusEl.textContent = `שולח דוח ריכוז אל: ${recipients.join(", ")}...`;
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "sendSummaryReport",
+            recipients,
+            report: latestReportPayload
+          })
+        });
+        statusEl.textContent = `נשלחה בקשת שליחת הדוח אל: ${recipients.join(", ")}.`;
+      } catch (e) {
+        statusEl.textContent = "אירעה תקלה בשליחת הדוח.";
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function closeModal(modalId) {
