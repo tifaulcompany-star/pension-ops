@@ -706,20 +706,21 @@
       { id: 22, name: "רם סטופ",             email: "", phone: "", missing: [],                            check: true,  note: "לבדיקה" }
     ];
 
+    function normalizeMonthList(arr) {
+      return Array.isArray(arr)
+        ? [...new Set(arr.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
+        : [];
+    }
+
     function normalizeEmployer(emp, idx) {
-      const missingArr = Array.isArray(emp.missing)
-        ? [...new Set(emp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
-        : [];
-      const pendingXferArr = Array.isArray(emp.pendingTransferMonths)
-        ? [...new Set(emp.pendingTransferMonths.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
-        : [];
       return {
         id: emp.id || idx + 1,
         name: String(emp.name || `מעסיק ${idx + 1}`).trim(),
         email: String(emp.email || "").trim(),
         phone: String(emp.phone || "").trim(),
-        missing: missingArr,
-        pendingTransferMonths: pendingXferArr,
+        missing: normalizeMonthList(emp.missing),
+        pendingTransferMonths: normalizeMonthList(emp.pendingTransferMonths),
+        clearedTransferMonths: normalizeMonthList(emp.clearedTransferMonths),
         check: Boolean(emp.check),
         note: String(emp.note || ""),
         lastFileAmount: emp.lastFileAmount ? String(emp.lastFileAmount) : "",
@@ -747,6 +748,7 @@
     let activeModalId = null;
     let draftMissing = [];
     let draftPendingTransfer = [];
+    let draftClearedTransfer = [];
     let draftCheckOnly = false;
     let modalSaveTimer = null;
     let isSyncing = false;
@@ -887,8 +889,8 @@
       if (emp.check) {
         return [`<span class="badge b-chk">לבדיקה</span>`];
       }
-      const xferList = [...new Set((emp.pendingTransferMonths || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
-      const missList = [...new Set((emp.missing || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
+      const xferList = normalizeMonthList(emp.pendingTransferMonths);
+      const missList = normalizeMonthList(emp.missing);
       const regularMiss = missList.filter(m => !xferList.includes(m));
       const badges = [];
 
@@ -1027,6 +1029,7 @@
         phone,
         missing,
         pendingTransferMonths: [],
+        clearedTransferMonths: [],
         check: false,
         note: "",
         lastFileAmount: "",
@@ -1071,6 +1074,7 @@
       draftCheckOnly = Boolean(emp.check);
       draftMissing = draftCheckOnly ? [] : [...emp.missing];
       draftPendingTransfer = draftCheckOnly ? [] : [...(emp.pendingTransferMonths || [])];
+      draftClearedTransfer = [...(emp.clearedTransferMonths || [])];
       document.getElementById("modalTitle").textContent = `${emp.id}. ${emp.name}`;
       document.getElementById("modalEmail").value = emp.email || "";
       document.getElementById("modalPhone").value = emp.phone || "";
@@ -1133,8 +1137,9 @@
       emp.email = (document.getElementById("modalEmail").value || "").trim();
       emp.phone = (document.getElementById("modalPhone").value || "").trim();
       emp.check = Boolean(draftCheckOnly);
-      emp.missing = draftCheckOnly ? [] : [...draftMissing];
-      emp.pendingTransferMonths = draftCheckOnly ? [] : [...draftPendingTransfer];
+      emp.missing = draftCheckOnly ? [] : normalizeMonthList(draftMissing);
+      emp.pendingTransferMonths = draftCheckOnly ? [] : normalizeMonthList(draftPendingTransfer);
+      emp.clearedTransferMonths = normalizeMonthList(draftClearedTransfer);
       emp.note = (document.getElementById("modalNote").value || "").trim();
       emp.lastFileMonth = Number(document.getElementById("composerMonth").value) || emp.lastFileMonth || 0;
       emp.lastFileAmount = (document.getElementById("composerAmount").value || "").trim();
@@ -1172,6 +1177,7 @@
         draftCheckOnly = false;
         draftMissing = [m];
         draftPendingTransfer = [];
+        draftClearedTransfer = draftClearedTransfer.filter(x => x !== m);
         if (document.getElementById("modalNote").value.trim() === "לבדיקה") {
           document.getElementById("modalNote").value = "";
         }
@@ -1184,9 +1190,18 @@
       if (idx >= 0) {
         draftMissing.splice(idx, 1);
         draftPendingTransfer = draftPendingTransfer.filter(x => x !== m);
+        if (!draftClearedTransfer.includes(m)) {
+          draftClearedTransfer.push(m);
+          draftClearedTransfer.sort((a, b) => a - b);
+        }
+        const curNote = document.getElementById("modalNote").value.trim();
+        if (curNote.includes(`חודש ${m}`) && curNote.includes("צריך העברה")) {
+          document.getElementById("modalNote").value = "";
+        }
       } else {
         draftMissing.push(m);
         draftMissing.sort((a, b) => a - b);
+        draftClearedTransfer = draftClearedTransfer.filter(x => x !== m);
       }
       renderModalMonths(emp);
       applyDraftToEmployer(emp, true);
@@ -1205,6 +1220,7 @@
       } else {
         draftPendingTransfer.push(m);
         draftPendingTransfer.sort((a, b) => a - b);
+        draftClearedTransfer = draftClearedTransfer.filter(x => x !== m);
         if (!draftMissing.includes(m)) {
           draftMissing.push(m);
           draftMissing.sort((a, b) => a - b);
@@ -1222,7 +1238,9 @@
       draftCheckOnly = false;
       draftMissing = [];
       draftPendingTransfer = [];
-      if (document.getElementById("modalNote").value.trim() === "לבדיקה") {
+      draftClearedTransfer = [...MONTHS];
+      const curNote = document.getElementById("modalNote").value.trim();
+      if (curNote === "לבדיקה" || curNote.includes("צריך העברה")) {
         document.getElementById("modalNote").value = "";
       }
       renderModalMonths(emp);
@@ -1254,12 +1272,8 @@
 
       for (const emp of employers) {
         const isCheck = Boolean(emp.check);
-        const missingClean = isCheck
-          ? []
-          : [...new Set((emp.missing || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
-        const xferClean = isCheck
-          ? []
-          : [...new Set((emp.pendingTransferMonths || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b);
+        const missingClean = isCheck ? [] : normalizeMonthList(emp.missing);
+        const xferClean = isCheck ? [] : normalizeMonthList(emp.pendingTransferMonths);
         const isAllSent = !isCheck && missingClean.length === 0 && xferClean.length === 0;
 
         let noteText = String(emp.note || "").trim();
@@ -1477,12 +1491,9 @@
               if (!remoteEmp || !remoteEmp.name) continue;
               let localEmp = employers.find(e => e.name === remoteEmp.name);
 
-              const remoteMissing = Array.isArray(remoteEmp.missing)
-                ? [...new Set(remoteEmp.missing.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
-                : [];
-              const remotePendingXfer = Array.isArray(remoteEmp.pendingTransferMonths)
-                ? [...new Set(remoteEmp.pendingTransferMonths.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
-                : [];
+              const remoteMissing = normalizeMonthList(remoteEmp.missing);
+              const remotePendingXfer = normalizeMonthList(remoteEmp.pendingTransferMonths);
+              const remoteClearedXfer = normalizeMonthList(remoteEmp.clearedTransferMonths);
 
               if (!localEmp) {
                 const nextId = employers.reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
@@ -1493,6 +1504,7 @@
                   phone: remoteEmp.phone || "",
                   missing: remoteMissing,
                   pendingTransferMonths: remotePendingXfer,
+                  clearedTransferMonths: remoteClearedXfer,
                   check: Boolean(remoteEmp.check),
                   note: remoteEmp.note || "",
                   updatedAt: remoteEmp.updatedAt || Date.now()
@@ -1503,7 +1515,16 @@
                 const remoteTs = Number(remoteEmp.updatedAt) || 0;
                 const localTs = Number(localEmp.updatedAt) || 0;
 
-                if (remoteTs >= localTs) {
+                const mergedCleared = normalizeMonthList([
+                  ...(localEmp.clearedTransferMonths || []),
+                  ...remoteClearedXfer
+                ]);
+                if (JSON.stringify(mergedCleared) !== JSON.stringify(localEmp.clearedTransferMonths || [])) {
+                  localEmp.clearedTransferMonths = mergedCleared;
+                  changed = true;
+                }
+
+                if (remoteTs > localTs) {
                   if (typeof remoteEmp.email === "string" && remoteEmp.email !== localEmp.email) {
                     localEmp.email = remoteEmp.email;
                     changed = true;
@@ -1520,8 +1541,9 @@
                     localEmp.missing = remoteMissing;
                     changed = true;
                   }
-                  if (JSON.stringify(remotePendingXfer) !== JSON.stringify(localEmp.pendingTransferMonths || [])) {
-                    localEmp.pendingTransferMonths = remotePendingXfer;
+                  const filteredRemoteXfer = remotePendingXfer.filter(m => !localEmp.clearedTransferMonths.includes(m));
+                  if (JSON.stringify(filteredRemoteXfer) !== JSON.stringify(localEmp.pendingTransferMonths || [])) {
+                    localEmp.pendingTransferMonths = filteredRemoteXfer;
                     changed = true;
                   }
                   if (typeof remoteEmp.check === "boolean" && remoteEmp.check !== localEmp.check) {
@@ -1545,16 +1567,18 @@
                 for (const [ym, info] of Object.entries(remoteEmp.months)) {
                   const mNum = Number(ym.split("-")[1]);
                   if (!(mNum >= 1 && mNum <= 12)) continue;
-                  if (info && info.status === "PENDING_TRANSFER" && remotePendingXfer.includes(mNum)) {
+                  const isCleared = (localEmp.clearedTransferMonths || []).includes(mNum);
+                  if (
+                    info &&
+                    info.status === "PENDING_TRANSFER" &&
+                    !isCleared &&
+                    localEmp.missing.includes(mNum) &&
+                    remotePendingXfer.includes(mNum)
+                  ) {
                     if (!Array.isArray(localEmp.pendingTransferMonths)) localEmp.pendingTransferMonths = [];
                     if (!localEmp.pendingTransferMonths.includes(mNum)) {
                       localEmp.pendingTransferMonths.push(mNum);
                       localEmp.pendingTransferMonths.sort((a, b) => a - b);
-                      changed = true;
-                    }
-                    if (!localEmp.missing.includes(mNum)) {
-                      localEmp.missing.push(mNum);
-                      localEmp.missing.sort((a, b) => a - b);
                       changed = true;
                     }
                   } else if (info && info.status === "SENT" && !(localEmp.pendingTransferMonths || []).includes(mNum)) {
