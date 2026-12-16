@@ -12,14 +12,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
       background: #f1f5f9;
       color: #0f172a;
-      -webkit-tap-highlight-color: rgba(29, 78, 216, 0.12);
     }
-    .app {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: grid;
-      gap: 16px;
-    }
+    .app { max-width: 1280px; margin: 0 auto; display: grid; gap: 16px; }
     .card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -35,86 +29,33 @@
       gap: 12px;
     }
     h1 { margin: 0; font-size: 22px; }
-    .subtitle { margin: 4px 0 0; color: #475569; font-size: 14px; line-height: 1.45; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 900px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-    .form-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .bulk-mail-row {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .subtitle { margin: 4px 0 0; color: #475569; font-size: 14px; }
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     input, button, textarea, select {
       font-family: inherit;
-      font-size: 15px;
+      font-size: 14px;
       border-radius: 9px;
     }
     input[type="text"], input[type="email"], input[type="tel"], input[type="search"], select {
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid #cbd5e1;
       background: #fff;
-      min-width: 150px;
-      flex: 1 1 160px;
+      min-width: 140px;
+      flex: 1 1 150px;
     }
-    input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
-      accent-color: #1d4ed8;
-    }
-    select.compact-select {
-      min-width: 125px;
-      flex: 0 0 auto;
-    }
+    input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
     textarea.draft-msg {
       width: 100%;
-      min-height: 92px;
+      min-height: 82px;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 14px;
-      line-height: 1.5;
       margin-top: 8px;
-      resize: vertical;
       direction: rtl;
       text-align: right;
-      unicode-bidi: plaintext;
-    }
-    .composer-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-    }
-    .composer-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    @media (max-width: 650px) {
-      .composer-grid { grid-template-columns: 1fr; }
     }
     button {
-      padding: 10px 14px;
-      min-height: 42px;
+      padding: 9px 13px;
+      min-height: 40px;
       border: none;
       background: #1d4ed8;
       color: #fff;
@@ -122,119 +63,29 @@
       cursor: pointer;
     }
     button:hover { background: #1e40af; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.secondary { background: #475569; }
     button.secondary:hover { background: #334155; }
     button.success { background: #15803d; }
     button.success:hover { background: #166534; }
     button.whatsapp { background: #16a34a; }
-    button.whatsapp:hover { background: #15803d; }
-    button.purple { background: #6d28d9; }
-    button.purple:hover { background: #5b21b6; }
-    button.warn-btn { background: #d97706; }
-    button.warn-btn:hover { background: #b45309; }
-    button.mail-btn { background: #0369a1; }
-    button.mail-btn:hover { background: #075985; }
-    button.small { padding: 7px 11px; min-height: 36px; font-size: 13px; }
-    .quick-link-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 12px;
-      min-height: 38px;
-      border-radius: 9px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-    }
-    .quick-link-btn.green {
-      background: #f0fdf4;
-      color: #15803d;
-      border-color: #bbf7d0;
-    }
-    .quick-link-btn.wa {
-      background: #dcfce7;
-      color: #14532d;
-      border-color: #86efac;
-    }
-    .dropzone {
-      border: 2px dashed #94a3b8;
-      border-radius: 10px;
-      padding: 16px;
-      text-align: center;
-      background: #f8fafc;
-      transition: 0.15s ease;
-      cursor: pointer;
-    }
-    .dropzone.dragover {
-      border-color: #1d4ed8;
-      background: #eff6ff;
-    }
-    .dropzone strong { display: block; margin-bottom: 6px; font-size: 15px; }
-    .dropzone span { color: #64748b; font-size: 13px; }
-    .file-result {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      font-size: 13px;
-      white-space: pre-wrap;
-      max-height: 160px;
-      overflow: auto;
-    }
-    .alert-box {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 9px;
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-      color: #14532d;
-      font-size: 13px;
-      display: none;
-    }
-    .alert-box.warn {
-      background: #fef3c7;
-      border-color: #fcd34d;
-      color: #78350f;
-    }
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
-    th, td {
-      border: 1px solid #e2e8f0;
-      padding: 10px 12px;
-      text-align: right;
-      vertical-align: middle;
-    }
+    button.auto-wa { background: #0f766e; }
+    button.backup-btn { background: #0369a1; }
+    button.backup-btn:hover { background: #075985; }
+    button.small { padding: 6px 10px; min-height: 34px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: right; }
     th { background: #f8fafc; font-weight: 700; }
-    tbody tr.emp-row { cursor: pointer; }
-    tbody tr.emp-row:hover { background: #f8fafc; }
     .badge {
       display: inline-block;
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      margin: 1px 2px;
     }
     .b-sent { background: #dcfce7; color: #166534; }
     .b-miss { background: #fee2e2; color: #991b1b; }
     .b-chk  { background: #fef3c7; color: #92400e; }
-    .b-xfer { background: #fef08a; color: #854d0e; border: 1px solid #facc15; }
-    .status-bar { font-size: 13px; color: #334155; }
     .muted { color: #64748b; font-size: 12px; }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -248,189 +99,28 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 740px;
-      background: #ffffff;
+      max-width: 680px;
+      background: #fff;
       border-radius: 14px;
       padding: 18px 20px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-      max-height: 92vh;
+      max-height: 90vh;
       overflow: auto;
-    }
-    .modal-box.wide {
-      max-width: 1020px;
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
       border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 12px;
+      padding-bottom: 10px;
       margin-bottom: 14px;
     }
-    .modal-head h2 { margin: 0; font-size: 19px; }
-    .close-btn {
-      background: #e2e8f0;
-      color: #0f172a;
-      padding: 7px 12px;
-      min-height: 38px;
-    }
-    .close-btn:hover { background: #cbd5e1; }
-    .contact-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .quick-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .field-group label {
-      display: block;
-      font-size: 12px;
-      color: #475569;
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-    .field-group input, .field-group select {
-      width: 100%;
-    }
-    .months-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 12px 0 16px;
-    }
-    .m-btn {
-      padding: 10px 8px;
-      min-height: 44px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      gap: 2px;
-    }
-    .m-btn.sent {
-      background: #dcfce7;
-      border-color: #86efac;
-      color: #14532d;
-    }
-    .m-btn.miss {
-      background: #fee2e2;
-      border-color: #fca5a5;
-      color: #7f1d1d;
-    }
-    .m-btn.xfer {
-      background: #fef08a;
-      border-color: #eab308;
-      color: #713f12;
-    }
-    .m-sub {
-      font-size: 10px;
-      font-weight: 600;
-    }
-
-    .report-mail-box {
-      margin-bottom: 14px;
-      padding: 12px 14px;
+    .close-btn { background: #e2e8f0; color: #0f172a; }
+    .composer-box {
+      margin-top: 12px;
+      padding: 12px;
       border-radius: 10px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-    }
-    .report-meta {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 10px 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .report-table th, .report-table td {
-      font-size: 13px;
-      padding: 8px 10px;
-    }
-    .report-line {
-      line-height: 1.5;
-    }
-
-    @media (max-width: 700px) {
-      body { padding: 10px; }
-      .card { padding: 14px; border-radius: 10px; }
-      h1 { font-size: 19px; }
-      .header-row .form-row { width: 100%; }
-      .header-row .form-row button { flex: 1 1 auto; }
-      .contact-grid { grid-template-columns: 1fr; }
-      .months-grid { grid-template-columns: repeat(3, 1fr); }
-
-      table, thead, tbody, tr, th, td { display: block; width: 100%; }
-      thead { display: none; }
-      tbody tr.emp-row {
-        border: 1px solid #cbd5e1;
-        border-radius: 10px;
-        padding: 10px 12px;
-        margin-bottom: 10px;
-        background: #ffffff;
-      }
-      tbody tr.emp-row td {
-        border: none;
-        padding: 3px 0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-      }
-      tbody tr.emp-row td:first-child {
-        justify-content: flex-start;
-      }
-      tbody tr.emp-row td[data-label]::before {
-        content: attr(data-label) ":";
-        font-size: 12px;
-        color: #64748b;
-        font-weight: 600;
-      }
-      tbody tr.emp-row td:last-child {
-        padding-top: 8px;
-        margin-top: 4px;
-        border-top: 1px solid #f1f5f9;
-        justify-content: flex-end;
-      }
-    }
-
-    @media print {
-      body {
-        background: #ffffff !important;
-        padding: 0 !important;
-      }
-      .app, .no-print, .close-btn {
-        display: none !important;
-      }
-      #reportModal {
-        position: static !important;
-        display: block !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-      }
-      .modal-box.wide {
-        max-width: 100% !important;
-        max-height: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        overflow: visible !important;
-      }
     }
   </style>
 </head>
@@ -440,240 +130,72 @@
       <div class="header-row">
         <div>
           <h1>מעקב שידורים פנסיוניים — 2026</h1>
-          <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, שליחת בקשת xml + רשימת פיזור אוטומטית מהשרת, הודעות וואטסאפ, סימון העברה חסרה ומסמך ריכוז להדפסה.</div>
+          <div class="subtitle">סנכרון ענן, גיבוי אוטומטי ל-Google Drive ושליחת וואטסאפ לכל מעסיק בכל עת</div>
         </div>
         <div class="form-row">
-          <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
-          <button class="success" onclick="syncFromCloud(false)">סנכרן מייל וענן עכשיו</button>
-          <button class="secondary" onclick="saveAll(true, true)">שמור מצב</button>
+          <button class="success" onclick="syncFromCloud(false)">סנכרן ענן</button>
+          <button class="secondary" onclick="saveAll(true, true)">שמור</button>
+          <button class="backup-btn" onclick="triggerDriveBackup()">💾 גיבוי לדרייב</button>
+          <button class="backup-btn" onclick="downloadLocalBackup()">⬇️ הורד גיבוי</button>
+          <button class="secondary" onclick="document.getElementById('restoreFileInput').click()">⬆️ שחזר מגיבוי</button>
+          <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" onchange="restoreFromFile(event)" />
         </div>
       </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h2 style="margin:0 0 10px; font-size:17px;">הוספת מעסיק חדש</h2>
-        <div class="form-row">
-          <input type="text" id="newEmpName" placeholder="שם מעסיק / ח.פ." />
-          <input type="email" id="newEmpEmail" placeholder="מייל מעסיק / רו״ח" />
-          <input type="tel" id="newEmpPhone" placeholder="מספר טלפון" />
-          <input type="text" id="newEmpMissing" placeholder="חודשים חסרים (למשל: 2, 8, 9)" />
-          <button onclick="addEmployer()">+ הוסף מעסיק</button>
-        </div>
-
-        <div class="bulk-mail-row">
-          <strong style="font-size:14px;">שליחה אוטומטית (xml + רשימת פיזור):</strong>
-          <select id="bulkRequestMonth" class="compact-select">
-            <option value="1">חודש 1</option>
-            <option value="2">חודש 2</option>
-            <option value="3">חודש 3</option>
-            <option value="4">חודש 4</option>
-            <option value="5">חודש 5</option>
-            <option value="6">חודש 6</option>
-            <option value="7">חודש 7</option>
-            <option value="8">חודש 8</option>
-            <option value="9">חודש 9</option>
-            <option value="10">חודש 10</option>
-            <option value="11" selected>חודש 11</option>
-            <option value="12">חודש 12</option>
-          </select>
-          <button class="small secondary" onclick="toggleSelectAllFiltered(true)">בחר הכל</button>
-          <button class="small secondary" onclick="toggleSelectAllFiltered(false)">נקה בחירה</button>
-          <button id="autoSendBtn" class="mail-btn" onclick="sendAutoEmailRequests()">📤 שלח מסומנים אוטומטית</button>
-          <span class="muted" id="selectedCountLabel">0 נבחרו</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 style="margin:0 0 10px; font-size:17px;">גרירה / בדיקת קובץ (XML / DAT / CSV / TXT)</h2>
-        <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
-          <strong>גרור או בחר קובץ לבדיקה</strong>
-          <span>מזהה מעסיק, חודש וסכום מהקובץ ומנסח הודעה אוטומטית</span>
-          <input type="file" id="fileInput" style="display:none" accept=".xml,.dat,.csv,.txt,.json" />
-        </div>
-        <div id="fileAlertBox" class="alert-box"></div>
-        <div id="filePreview" class="file-result" style="display:none;"></div>
-      </div>
-    </div>
-
-    <div id="pendingWaCard" class="card" style="display:none;">
-      <div class="header-row" style="margin-bottom:8px;">
-        <h2 style="margin:0; font-size:17px;">הודעות וואטסאפ שזוהו עבור קבצים</h2>
-        <span class="muted">נוסחו אוטומטית לפי הקובץ, החודש והסכום</span>
-      </div>
-      <div id="pendingWaList" class="form-row"></div>
     </div>
 
     <div class="card">
-      <div class="header-row" style="margin-bottom:12px;">
-        <input type="search" id="searchBox" placeholder="חיפוש מעסיק, מייל או טלפון..." oninput="render()" />
-        <div class="status-bar" id="statusBar">מוכן — מתעדכן בכניסה לאפליקציה.</div>
+      <div class="form-row" style="margin-bottom:10px;">
+        <select id="defaultMonth" style="max-width:130px;">
+          <option value="1">חודש 1</option><option value="2">חודש 2</option><option value="3">חודש 3</option>
+          <option value="4">חודש 4</option><option value="5">חודש 5</option><option value="6">חודש 6</option>
+          <option value="7">חודש 7</option><option value="8">חודש 8</option><option value="9">חודש 9</option>
+          <option value="10">חודש 10</option><option value="11">חודש 11</option><option value="12" selected>חודש 12</option>
+        </select>
+        <input type="text" id="defaultAmount" placeholder="סכום ברירת מחדל (₪ — אופציונלי)" style="max-width:240px;" />
+        <button class="auto-wa" onclick="sendAutoWhatsAppToSelected()">⚡ שלח אוטומטית למסומנים</button>
+        <input type="search" id="searchBox" placeholder="חיפוש מעסיק או טלפון..." oninput="render()" />
+        <span class="muted" id="statusBar">מוכן</span>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:42px; text-align:center;">
-                <input type="checkbox" id="selectAllHeaderCb" onchange="toggleSelectAllFiltered(this.checked)" title="בחר את כל המוצגים" />
-              </th>
-              <th style="width:46px;">#</th>
-              <th>שם מעסיק</th>
-              <th>מייל</th>
-              <th>מספר טלפון</th>
-              <th style="width:240px;">חוסר בדיווחים / סטטוס</th>
-              <th style="width:150px;">פרטים</th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px;"><input type="checkbox" id="selectAllCb" onchange="toggleAll(this.checked)" /></th>
+            <th>מעסיק</th>
+            <th>טלפון</th>
+            <th>סטטוס</th>
+            <th style="width:250px;">שליחת וואטסאפ בכל עת</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
     </div>
   </div>
 
-  <div id="empModal" class="modal-backdrop" onclick="onBackdropClick(event, 'empModal')">
+  <div id="empModal" class="modal-backdrop" onclick="onBackdropClick(event)">
     <div class="modal-box">
       <div class="modal-head">
-        <h2 id="modalTitle">פרטי מעסיק</h2>
-        <button class="close-btn" onclick="closeModal('empModal')">סגור ✕</button>
+        <h2 id="modalTitle" style="margin:0; font-size:18px;">כרטיס מעסיק</h2>
+        <button class="close-btn small" onclick="closeModal()">סגור ✕</button>
       </div>
-      <div id="modalSummary" style="margin-bottom:10px; font-size:14px;"></div>
-      <div id="modalQuickActions" class="quick-actions"></div>
-
-      <div class="contact-grid">
-        <div class="field-group">
-          <label for="modalEmail">מייל (מעסיק / רו״ח)</label>
-          <input type="email" id="modalEmail" placeholder="name@example.com" oninput="refreshModalMailComposer(); updateQuickActionsPreview(); scheduleModalAutoSave()" />
-        </div>
-        <div class="field-group">
-          <label for="modalPhone">מספר טלפון</label>
-          <input type="tel" id="modalPhone" placeholder="050-0000000" oninput="refreshModalComposer(); updateQuickActionsPreview(); scheduleModalAutoSave()" />
-        </div>
+      <div class="form-row">
+        <input type="tel" id="modalPhone" placeholder="מספר טלפון (למשל 0501234567)" oninput="refreshModalMsg()" />
+        <select id="modalMonth" onchange="refreshModalMsg()">
+          <option value="1">חודש 1</option><option value="2">חודש 2</option><option value="3">חודש 3</option>
+          <option value="4">חודש 4</option><option value="5">חודש 5</option><option value="6">חודש 6</option>
+          <option value="7">חודש 7</option><option value="8">חודש 8</option><option value="9">חודש 9</option>
+          <option value="10">חודש 10</option><option value="11">חודש 11</option><option value="12" selected>חודש 12</option>
+        </select>
+        <input type="text" id="modalAmount" placeholder="סכום (₪)" oninput="refreshModalMsg()" />
       </div>
-
-      <div class="form-row" style="margin-bottom:8px;">
-        <button class="small warn-btn" onclick="markEmployerForCheckOnly()">🔍 סמן כ"לבדיקה"</button>
-        <span class="muted">מסמן את המעסיק כ"לבדיקה" ללא תלות בחודשים שודרו/לא שודרו</span>
-      </div>
-
-      <div style="font-size:13px; color:#475569;">לחץ על חודש כדי להחליף בין <strong>שודר</strong> ל<strong>לא שודר</strong> (נשמר אוטומטית):</div>
-      <div id="modalMonths" class="months-grid"></div>
-
       <div class="composer-box">
-        <strong style="font-size:14px;">שליחה אוטומטית של בקשת קובץ xml + רשימת פיזור</strong>
-        <div class="composer-grid">
-          <div class="field-group">
-            <label for="mailReqMonth">חודש רלוונטי לבקשה</label>
-            <select id="mailReqMonth" onchange="refreshModalMailComposer()">
-              <option value="1">חודש 1</option>
-              <option value="2">חודש 2</option>
-              <option value="3">חודש 3</option>
-              <option value="4">חודש 4</option>
-              <option value="5">חודש 5</option>
-              <option value="6">חודש 6</option>
-              <option value="7">חודש 7</option>
-              <option value="8">חודש 8</option>
-              <option value="9">חודש 9</option>
-              <option value="10">חודש 10</option>
-              <option value="11" selected>חודש 11</option>
-              <option value="12">חודש 12</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label>נמען</label>
-            <input type="text" id="mailReqRecipientPreview" readonly style="background:#f1f5f9; color:#334155;" />
-          </div>
+        <strong>הודעת וואטסאפ להעברה וצילום מסך</strong>
+        <textarea id="modalMessage" class="draft-msg"></textarea>
+        <div class="form-row" style="margin-top:10px;">
+          <button class="auto-wa" onclick="sendAutoWhatsAppFromModal()">⚡ שלח אוטומטית דרך Make</button>
+          <button class="whatsapp" onclick="openDirectWhatsAppFromModal()">💬 פתח ב-WhatsApp ידנית</button>
+          <button class="success" onclick="saveModalAndClose()">שמור וסגור</button>
         </div>
-        <textarea id="mailReqMessage" class="draft-msg" style="min-height:74px;"></textarea>
-        <div class="form-row" style="margin-top:8px;">
-          <button class="mail-btn" onclick="sendSingleEmployerAutoMail()">📤 שלח מייל אוטומטי</button>
-          <button class="small secondary" onclick="copyDraftMessage('mailReqMessage')">העתק נוסח</button>
-        </div>
-      </div>
-
-      <div class="composer-box">
-        <strong style="font-size:14px;">ניסוח הודעת וואטסאפ למעסיק</strong>
-        <div class="composer-grid">
-          <div class="field-group">
-            <label for="composerMonth">חודש</label>
-            <select id="composerMonth" onchange="refreshModalComposer(); updateQuickActionsPreview(); scheduleModalAutoSave()">
-              <option value="1">חודש 1</option>
-              <option value="2">חודש 2</option>
-              <option value="3">חודש 3</option>
-              <option value="4">חודש 4</option>
-              <option value="5">חודש 5</option>
-              <option value="6">חודש 6</option>
-              <option value="7">חודש 7</option>
-              <option value="8">חודש 8</option>
-              <option value="9">חודש 9</option>
-              <option value="10">חודש 10</option>
-              <option value="11">חודש 11</option>
-              <option value="12">חודש 12</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label for="composerAmount">סכום להעברה (₪)</label>
-            <input type="text" id="composerAmount" placeholder="למשל: 4,250" oninput="refreshModalComposer(); updateQuickActionsPreview(); scheduleModalAutoSave()" />
-          </div>
-        </div>
-        <textarea id="composerMessage" class="draft-msg"></textarea>
-        <div class="form-row" style="margin-top:8px;">
-          <button class="whatsapp" onclick="sendComposerWhatsApp()">💬 שלח וואטסאפ</button>
-          <button class="small secondary" onclick="copyDraftMessage('composerMessage')">העתק הודעה</button>
-          <button class="small warn-btn" onclick="togglePendingTransferForComposerMonth()">הועלה למערכת — רק צריך העברה</button>
-        </div>
-      </div>
-
-      <div class="form-row" style="margin-top:12px;">
-        <input type="text" id="modalNote" placeholder="הערה / סטטוס שידור..." style="flex:1;" oninput="scheduleModalAutoSave()" />
-        <button class="success" onclick="modalMarkAllSent(true)">סמן הכל כשודר</button>
-        <button onclick="saveModalChanges(true)">שמור וסגור</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="reportModal" class="modal-backdrop" onclick="onBackdropClick(event, 'reportModal')">
-    <div class="modal-box wide">
-      <div class="modal-head">
-        <h2>מסמך ריכוז שידורים פנסיוניים — 2026 (כל המעסיקים)</h2>
-        <div class="form-row no-print">
-          <button class="success" onclick="window.print()">הדפס / שמור PDF</button>
-          <button class="close-btn" onclick="closeModal('reportModal')">סגור ✕</button>
-        </div>
-      </div>
-
-      <div class="report-mail-box no-print">
-        <div style="font-size:14px; font-weight:700; margin-bottom:8px;">שליחת הדוח המרוכז למיילים:</div>
-        <div class="form-row">
-          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
-            <input type="checkbox" id="repMailTifaul" checked />
-            tifaul.company@gmail.com
-          </label>
-          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
-            <input type="checkbox" id="repMailBahaa" checked />
-            bahaa.misrad@gmail.com
-          </label>
-          <input type="text" id="repExtraEmails" placeholder="מיילים נוספים (מופרדים בפסיק)..." style="flex:1 1 220px;" />
-          <button id="sendReportMailBtn" class="mail-btn" onclick="sendSummaryReportEmail()">📤 שלח דוח</button>
-        </div>
-        <div id="reportMailStatus" class="muted" style="margin-top:6px;"></div>
-      </div>
-
-      <div class="report-meta" id="reportMeta"></div>
-      <div class="table-wrap">
-        <table class="report-table">
-          <thead>
-            <tr>
-              <th style="width:45px;">#</th>
-              <th>מעסיק</th>
-              <th>מייל / טלפון</th>
-              <th>חודשים ששודרו</th>
-              <th>סטטוס חודשים</th>
-              <th>הערות</th>
-            </tr>
-          </thead>
-          <tbody id="reportTbody"></tbody>
-        </table>
       </div>
     </div>
   </div>
@@ -681,1195 +203,367 @@
   <script>
     const STORAGE_KEY = "PENSION_OPS_2026_CONTACT_SYNC_V1";
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec";
-    const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     const RLM = "\u200F";
 
     const DEFAULT_EMPLOYERS = [
-      { id: 1,  name: "אחים אבו עביד",       email: "", phone: "", missing: [2, 8, 9, 10, 11],             check: false, note: "" },
-      { id: 2,  name: "אלויסאם",             email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 3,  name: "אמיר מכבסה",          email: "", phone: "", missing: [9, 10, 11],                   check: false, note: "" },
-      { id: 4,  name: "אס אם סי",           email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 5,  name: "המאם אחמד",           email: "", phone: "", missing: [3, 4, 5, 6, 7, 8, 9, 10, 11], check: false, note: "" },
-      { id: 6,  name: "והב רכבים",           email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 7,  name: "ראאד חדאד",           email: "", phone: "", missing: [],                            check: true,  note: "לבדיקה" },
-      { id: 8,  name: "מ.פ פרזול",           email: "", phone: "", missing: [],                            check: false, note: "" },
-      { id: 9,  name: "נגריית חשאן",         email: "", phone: "", missing: [6, 8, 9, 10],                 check: false, note: "" },
-      { id: 10, name: "מיכאל עבוד",          email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 11, name: "עלי עואבדי",          email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 12, name: "עליאן לביב",          email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 13, name: "סואעד פירות",         email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 14, name: "פקטורי 5",            email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 15, name: "תצוגת סונדוס",        email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 16, name: "דלק לימון",           email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 17, name: "רימון עבוד",          email: "", phone: "", missing: [],                            check: true,  note: "לבדיקה" },
-      { id: 18, name: "פארמה פלוס",          email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 19, name: "עמית השקעות",         email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 20, name: "בונוס פיננסי",        email: "", phone: "", missing: [],                            check: true,  note: "לבדיקה" },
-      { id: 21, name: "בית מרקחת אסראא",     email: "", phone: "", missing: [11],                          check: false, note: "" },
-      { id: 22, name: "רם סטופ",             email: "", phone: "", missing: [],                            check: true,  note: "לבדיקה" }
+      { id: 1, name: "אחים אבו עביד", phone: "", missing: [2, 8, 9, 10, 11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 2, name: "אלויסאם", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 3, name: "אמיר מכבסה", phone: "", missing: [9, 10, 11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 4, name: "אס אם סי", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 5, name: "המאם אחמד", phone: "", missing: [3, 4, 5, 6, 7, 8, 9, 10, 11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 6, name: "והב רכבים", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 7, name: "ראאד חדאד", phone: "", missing: [], check: true, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 8, name: "מ.פ פרזול", phone: "", missing: [], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 9, name: "נגריית חשאן", phone: "", missing: [6, 8, 9, 10], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 10, name: "מיכאל עבוד", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 11, name: "עלי עואבדי", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 12, name: "עליאן לביב", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 13, name: "סואעד פירות", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 14, name: "פקטורי 5", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 15, name: "תצוגת סונדוס", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 16, name: "דלק לימון", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 17, name: "רימון עבוד", phone: "", missing: [], check: true, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 18, name: "פארמה פלוס", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 19, name: "עמית השקעות", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 20, name: "בונוס פיננסי", phone: "", missing: [], check: true, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 21, name: "בית מרקחת אסראא", phone: "", missing: [11], check: false, lastFileAmount: "", lastFileMonth: 12 },
+      { id: 22, name: "רם סטופ", phone: "", missing: [], check: true, lastFileAmount: "", lastFileMonth: 12 }
     ];
 
-    function normalizeMonthList(arr) {
-      return Array.isArray(arr)
-        ? [...new Set(arr.map(Number).filter(m => m >= 1 && m <= 12))].sort((a, b) => a - b)
-        : [];
-    }
+    let employers = loadInitial();
+    let selectedIds = new Set();
+    let activeEmpId = null;
 
-    function getEmployerMonthBreakdown(emp) {
-      const isCheck = Boolean(emp.check);
-      if (isCheck) {
-        return {
-          isCheck: true,
-          xferMonths: [],
-          untransmittedMonths: [],
-          sentMonths: [],
-          isAllSent: false
-        };
-      }
-      const xferMonths = normalizeMonthList(emp.pendingTransferMonths);
-      const rawMissing = normalizeMonthList(emp.missing);
-      const untransmittedMonths = rawMissing.filter(m => !xferMonths.includes(m));
-      const sentMonths = MONTHS.filter(m => !xferMonths.includes(m) && !untransmittedMonths.includes(m));
-      const isAllSent = xferMonths.length === 0 && untransmittedMonths.length === 0;
-      return {
-        isCheck: false,
-        xferMonths,
-        untransmittedMonths,
-        sentMonths,
-        isAllSent
-      };
-    }
-
-    function normalizeEmployer(emp, idx) {
-      return {
-        id: emp.id || idx + 1,
-        name: String(emp.name || `מעסיק ${idx + 1}`).trim(),
-        email: String(emp.email || "").trim(),
-        phone: String(emp.phone || "").trim(),
-        missing: normalizeMonthList(emp.missing),
-        pendingTransferMonths: normalizeMonthList(emp.pendingTransferMonths),
-        clearedTransferMonths: normalizeMonthList(emp.clearedTransferMonths),
-        check: Boolean(emp.check),
-        note: String(emp.note || ""),
-        lastFileAmount: emp.lastFileAmount ? String(emp.lastFileAmount) : "",
-        lastFileMonth: Number(emp.lastFileMonth) || 0,
-        updatedAt: Number(emp.updatedAt) || 0
-      };
-    }
-
-    function loadInitialState() {
+    function loadInitial() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map(normalizeEmployer);
-          }
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
       } catch (e) {}
-      return DEFAULT_EMPLOYERS.map(normalizeEmployer);
+      return JSON.parse(JSON.stringify(DEFAULT_EMPLOYERS));
     }
 
-    let employers = loadInitialState();
-    let pendingWhatsAppList = [];
-    let selectedEmployerIds = new Set();
-    let activeModalId = null;
-    let draftMissing = [];
-    let draftPendingTransfer = [];
-    let draftClearedTransfer = [];
-    let draftCheckOnly = false;
-    let modalSaveTimer = null;
-    let isSyncing = false;
-    let latestReportPayload = null;
-
-    function composeXmlRequestBody(employerName, monthNum) {
-      const targetName = employerName || "מעסיק";
-      const monthText = monthNum || "___";
-      return `${RLM}שלום רב, אודה לקבלת קובץ xml + רשימת פיזור עבור חודש ${monthText} ל-${targetName}.`;
-    }
-
-    function updateSelectedCountLabel() {
-      const lbl = document.getElementById("selectedCountLabel");
-      if (lbl) {
-        lbl.textContent = `${selectedEmployerIds.size} נבחרו`;
-      }
-    }
-
-    function toggleEmployerSelection(empId, checked) {
-      if (checked) {
-        selectedEmployerIds.add(Number(empId));
-      } else {
-        selectedEmployerIds.delete(Number(empId));
-      }
-      updateSelectedCountLabel();
-    }
-
-    function getFilteredEmployers() {
-      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
-      return employers.filter(e =>
-        !q ||
-        e.name.toLowerCase().includes(q) ||
-        (e.email || "").toLowerCase().includes(q) ||
-        (e.phone || "").toLowerCase().includes(q)
-      );
-    }
-
-    function toggleSelectAllFiltered(checked) {
-      const filtered = getFilteredEmployers();
-      for (const emp of filtered) {
-        if (checked) {
-          selectedEmployerIds.add(Number(emp.id));
-        } else {
-          selectedEmployerIds.delete(Number(emp.id));
-        }
-      }
-      const headerCb = document.getElementById("selectAllHeaderCb");
-      if (headerCb) headerCb.checked = Boolean(checked);
-      render();
-    }
-
-    async function postXmlRequestBatch(items) {
-      await fetch(WEB_APP_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "sendXmlRequests",
-          items
-        })
-      });
-    }
-
-    async function sendAutoEmailRequests() {
-      if (!WEB_APP_URL) {
-        setStatus("חסרה כתובת Web App לשליחה אוטומטית.");
-        return;
-      }
-      const monthVal = Number(document.getElementById("bulkRequestMonth").value) || 11;
-      const chosen = employers.filter(e => selectedEmployerIds.has(Number(e.id)));
-      if (chosen.length === 0) {
-        setStatus("סמן לפחות מעסיק אחד בצ'קבוקס לפני לחיצה על שלח.");
-        return;
-      }
-
-      const validItems = chosen
-        .filter(e => String(e.email || "").trim().length > 0)
-        .map(e => ({
-          employerId: e.id,
-          employerName: e.name,
-          email: String(e.email || "").trim(),
-          month: monthVal
-        }));
-
-      const skippedNoEmail = chosen.length - validItems.length;
-      if (validItems.length === 0) {
-        setStatus("למעסיקים שסימנת אין כתובת מייל מעודכנת.");
-        return;
-      }
-
-      const btn = document.getElementById("autoSendBtn");
-      if (btn) btn.disabled = true;
-      try {
-        setStatus(`שולח אוטומטית ${validItems.length} בקשות לחודש ${monthVal}...`);
-        await postXmlRequestBatch(validItems);
-        const skipNote = skippedNoEmail > 0 ? ` (${skippedNoEmail} דולגו ללא מייל)` : "";
-        setStatus(`נשלחה בקשת שליחה אוטומטית עבור ${validItems.length} מעסיקים לחודש ${monthVal}${skipNote}.`);
-      } catch (e) {
-        setStatus("אירעה תקלה בשליחת הבקשה לשרת.");
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    function refreshModalMailComposer() {
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      const monthVal = Number(document.getElementById("mailReqMonth").value) || 11;
-      const emailVal = (document.getElementById("modalEmail").value || emp.email || "").trim();
-      document.getElementById("mailReqRecipientPreview").value = emailVal || "לא הוזן מייל";
-      document.getElementById("mailReqMessage").value = composeXmlRequestBody(emp.name, monthVal);
-    }
-
-    async function sendSingleEmployerAutoMail() {
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      const emailVal = (document.getElementById("modalEmail").value || emp.email || "").trim();
-      const monthVal = Number(document.getElementById("mailReqMonth").value) || 11;
-      if (!emailVal) {
-        setStatus(`נא להזין מייל עבור "${emp.name}" לפני שליחה.`);
-        return;
-      }
-      try {
-        setStatus(`שולח מייל אוטומטי עבור "${emp.name}" (חודש ${monthVal})...`);
-        await postXmlRequestBatch([{
-          employerId: emp.id,
-          employerName: emp.name,
-          email: emailVal,
-          month: monthVal
-        }]);
-        setStatus(`נשלח מייל אוטומטי אל ${emailVal} עבור חודש ${monthVal} (${emp.name}).`);
-      } catch (e) {
-        setStatus("אירעה תקלה בשליחת המייל האוטומטי.");
-      }
-    }
-
-    function getEmployerBadges(emp) {
-      const b = getEmployerMonthBreakdown(emp);
-      if (b.isCheck) {
-        return [`<span class="badge b-chk">לבדיקה</span>`];
-      }
-      const badges = [];
-      if (b.xferMonths.length > 0) {
-        badges.push(`<span class="badge b-xfer">צריך העברה: ${b.xferMonths.join(", ")}</span>`);
-      }
-      if (b.untransmittedMonths.length > 0) {
-        badges.push(`<span class="badge b-miss">לא שודרו: ${b.untransmittedMonths.join(", ")}</span>`);
-      } else if (b.xferMonths.length === 0) {
-        badges.push(`<span class="badge b-sent">הכל משודר</span>`);
-      }
-      return badges;
-    }
-
-    function formatIsraeliWaPhone(rawPhone) {
-      let digits = String(rawPhone || "").replace(/[^\d]/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("00")) digits = digits.slice(2);
-      if (digits.startsWith("0")) digits = "972" + digits.slice(1);
-      return digits;
-    }
-
-    function buildWhatsAppUrl(rawPhone, text) {
-      const waPhone = formatIsraeliWaPhone(rawPhone);
-      const encoded = encodeURIComponent(text || "");
-      return waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
-    }
-
-    function composeTransferMessage(employerName, monthNum, amountStr) {
-      const targetName = employerName || "מעסיק";
-      const cleanAmount = String(amountStr || "").trim();
-      const amountDisplay = cleanAmount
-        ? (cleanAmount.includes("₪") ? cleanAmount : `${cleanAmount} ₪`)
-        : "___ ₪";
-      const monthDisplay = monthNum ? `${monthNum}` : "___";
-      return `${RLM}שלום ${targetName}, הסכום שצריך להעביר הוא ${amountDisplay} עבור חודש ${monthDisplay}.\n${RLM}אחרי שתבצע העברה, אשמח שתשלח צילום מסך.\n${RLM}תודה!`;
-    }
-
-    function refreshModalComposer() {
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      const monthVal = Number(document.getElementById("composerMonth").value) || 11;
-      const amountVal = (document.getElementById("composerAmount").value || "").trim();
-      document.getElementById("composerMessage").value = composeTransferMessage(emp.name, monthVal, amountVal);
-    }
-
-    function sendComposerWhatsApp() {
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      const phoneInput = (document.getElementById("modalPhone").value || emp.phone || "").trim();
-      const msg = (document.getElementById("composerMessage").value || "").trim();
-      window.open(buildWhatsAppUrl(phoneInput, msg), "_blank", "noopener,noreferrer");
-    }
-
-    function renderPendingWhatsApp() {
-      const card = document.getElementById("pendingWaCard");
-      const listEl = document.getElementById("pendingWaList");
-      const activeItems = (pendingWhatsAppList || []).filter(item => item && !item.handled);
-      if (!activeItems.length) {
-        card.style.display = "none";
-        listEl.innerHTML = "";
-        return;
-      }
-      card.style.display = "block";
-      listEl.innerHTML = activeItems.map((item, idx) => {
-        const emp = employers.find(e => e.name === item.employerName);
-        const phone = (emp && emp.phone) || item.phone || "";
-        const mNum = (item.missingMonths && item.missingMonths[0]) || null;
-        const msg = item.message || composeTransferMessage(item.employerName, mNum, item.amount);
-        const waUrl = buildWhatsAppUrl(phone, msg);
-        const monthInfo = mNum ? `חודש ${mNum}` : "לפי קובץ";
-        const amtInfo = item.amount ? ` | ${item.amount} ₪` : "";
-        return `<a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">
-          💬 ${escHtml(item.employerName)} (${escHtml(monthInfo)}${escHtml(amtInfo)}) #${idx + 1}
-        </a>`;
-      }).join("");
-    }
-
-    function pushCloudNow() {
-      if (!WEB_APP_URL) return;
-      fetch(WEB_APP_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          cloudState: {
-            employers,
-            pendingWhatsApp: pendingWhatsAppList,
-            lastUpdated: Date.now()
-          }
-        })
-      }).catch(() => {});
-    }
-
-    function saveAll(showMsg = false, pushToCloud = true) {
+    function saveAll(showMsg = false, pushCloud = true) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(employers));
-      if (pushToCloud) {
-        pushCloudNow();
+      if (pushCloud) {
+        fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cloudState: { employers, lastUpdated: Date.now() } })
+        }).catch(() => {});
       }
-      if (showMsg) {
-        setStatus(`נשמר וסונכרן לענן (${new Date().toLocaleTimeString("he-IL")}).`);
+      if (showMsg) setStatus("נשמר בהצלחה.");
+    }
+
+    async function triggerDriveBackup() {
+      try {
+        setStatus("יוצר גיבוי ב-Google Drive...");
+        saveAll(false, true);
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "backupNow",
+            cloudState: { employers, lastUpdated: Date.now() }
+          })
+        });
+        setStatus(`גיבוי נשלח לתיקיית Tifaul_Backups בדרייב (${new Date().toLocaleTimeString("he-IL")}).`);
+      } catch (e) {
+        setStatus("שגיאה ביצירת הגיבוי בדרייב.");
       }
+    }
+
+    function downloadLocalBackup() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+      const payload = {
+        exportedAt: now.toISOString(),
+        employerCount: employers.length,
+        employers: employers
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Tifaul_Backup_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus(`קובץ הגיבוי Tifaul_Backup_${stamp}.json הורד.`);
+    }
+
+    function restoreFromFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(String(e.target.result || "{}"));
+          const list = Array.isArray(parsed)
+            ? parsed
+            : (Array.isArray(parsed.employers)
+                ? parsed.employers
+                : (parsed.state && Array.isArray(parsed.state.employers) ? parsed.state.employers : null));
+
+          if (!list || list.length === 0) {
+            setStatus("קובץ הגיבוי לא מכיל רשימת מעסיקים תקינה.");
+            return;
+          }
+          employers = list;
+          selectedIds.clear();
+          saveAll(false, true);
+          render();
+          setStatus(`הנתונים שוחזרו בהצלחה (${employers.length} מעסיקים).`);
+        } catch (err) {
+          setStatus("שגיאה בקריאת קובץ הגיבוי.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file, "utf-8");
     }
 
     function setStatus(msg) {
       document.getElementById("statusBar").textContent = msg;
     }
 
-    function parseMissingInput(str) {
-      if (!str) return [];
-      return [...new Set(
-        str.split(/[,;\s]+/)
-          .map(s => Number(s.replace(/[^\d]/g, "")))
-          .filter(n => n >= 1 && n <= 12)
-      )].sort((a, b) => a - b);
+    function normalizePhone(rawPhone) {
+      let d = String(rawPhone || "").replace(/[^\d]/g, "");
+      if (!d) return "";
+      if (d.startsWith("00")) d = d.slice(2);
+      if (d.startsWith("0")) d = "972" + d.slice(1);
+      return d;
     }
 
-    function addEmployer() {
-      const nameEl = document.getElementById("newEmpName");
-      const emailEl = document.getElementById("newEmpEmail");
-      const phoneEl = document.getElementById("newEmpPhone");
-      const missEl = document.getElementById("newEmpMissing");
-      const name = (nameEl.value || "").trim();
-      if (!name) {
-        setStatus("נא להזין שם מעסיק.");
+    function composeTransferMsg(name, month, amount) {
+      const cleanAmt = String(amount || "").trim();
+      const amtText = cleanAmt ? (cleanAmt.includes("₪") ? cleanAmt : `${cleanAmt} ₪`) : "___ ₪";
+      const monthText = month || "___";
+      return (
+        `${RLM}שלום ${name}, הסכום שצריך להעביר הוא ${amtText} עבור חודש ${monthText}.\n` +
+        `${RLM}אחרי שתבצע העברה, אשמח שתשלח צילום מסך.\n` +
+        `${RLM}תודה!`
+      );
+    }
+
+    function buildWaLink(phone, text) {
+      const p = normalizePhone(phone);
+      const enc = encodeURIComponent(text || "");
+      return p ? `https://wa.me/${p}?text=${enc}` : `https://wa.me/?text=${enc}`;
+    }
+
+    async function dispatchAutoWhatsAppBatch(items) {
+      await fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "sendWhatsAppBatch", items })
+      });
+    }
+
+    async function sendAutoSingleEmployer(empId) {
+      const emp = employers.find(e => Number(e.id) === Number(empId));
+      if (!emp) return;
+      const month = Number(document.getElementById("defaultMonth").value) || emp.lastFileMonth || 12;
+      const amount = (document.getElementById("defaultAmount").value || emp.lastFileAmount || "").trim();
+      const phone = normalizePhone(emp.phone);
+      if (!phone) {
+        setStatus(`אין מספר טלפון שמור עבור "${emp.name}". פתח כרטיס לעדכון.`);
         return;
       }
-      const email = (emailEl.value || "").trim();
-      const phone = (phoneEl.value || "").trim();
-      const missing = parseMissingInput(missEl.value);
-      const nextId = employers.reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
-      employers.push({
-        id: nextId,
-        name,
-        email,
+      const message = composeTransferMsg(emp.name, month, amount);
+      await dispatchAutoWhatsAppBatch([{
+        to: phone,
         phone,
-        missing,
-        pendingTransferMonths: [],
-        clearedTransferMonths: [],
-        check: false,
-        note: "",
-        lastFileAmount: "",
-        lastFileMonth: 0,
-        updatedAt: Date.now()
-      });
-      nameEl.value = "";
-      emailEl.value = "";
-      phoneEl.value = "";
-      missEl.value = "";
-      saveAll(false, true);
-      render();
-      setStatus(`המעסיק "${name}" נוסף ונשמר לענן.`);
+        employerName: emp.name,
+        month,
+        amount,
+        message
+      }]);
+      setStatus(`נשלחה בקשת וואטסאפ אוטומטית עבור "${emp.name}" (חודש ${month}).`);
     }
 
-    function updateQuickActionsPreview() {
-      const emp = employers.find(e => e.id === activeModalId);
-      const email = (document.getElementById("modalEmail").value || "").trim();
-      const phone = (document.getElementById("modalPhone").value || "").trim();
-      const cleanPhone = phone.replace(/[^\d+]/g, "");
-      const box = document.getElementById("modalQuickActions");
-      const buttons = [];
-      if (cleanPhone) {
-        buttons.push(`<a class="quick-link-btn green" href="tel:${escAttr(cleanPhone)}">📞 חייג (${escHtml(phone)})</a>`);
+    async function sendAutoWhatsAppToSelected() {
+      const chosen = employers.filter(e => selectedIds.has(Number(e.id)));
+      if (!chosen.length) {
+        setStatus("סמן לפחות מעסיק אחד לשליחה אוטומטית.");
+        return;
       }
-      if (email) {
-        buttons.push(`<span class="quick-link-btn">✉️ ${escHtml(email)}</span>`);
+      const month = Number(document.getElementById("defaultMonth").value) || 12;
+      const defAmount = (document.getElementById("defaultAmount").value || "").trim();
+
+      const items = chosen
+        .filter(e => normalizePhone(e.phone).length > 0)
+        .map(e => {
+          const phone = normalizePhone(e.phone);
+          const amount = defAmount || e.lastFileAmount || "";
+          return {
+            to: phone,
+            phone,
+            employerName: e.name,
+            month,
+            amount,
+            message: composeTransferMsg(e.name, month, amount)
+          };
+        });
+
+      if (!items.length) {
+        setStatus("למעסיקים שסימנת אין מספר טלפון שמור.");
+        return;
       }
-      if (emp) {
-        const mVal = Number(document.getElementById("composerMonth").value) || 11;
-        const aVal = (document.getElementById("composerAmount").value || "").trim();
-        const waUrl = buildWhatsAppUrl(phone, composeTransferMessage(emp.name, mVal, aVal));
-        buttons.push(`<a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">💬 וואטסאפ מהיר</a>`);
-      }
-      box.innerHTML = buttons.join("");
+      await dispatchAutoWhatsAppBatch(items);
+      setStatus(`נשלחו ${items.length} הודעות וואטסאפ אוטומטיות דרך Make.`);
     }
 
-    function openEmployerModal(empId) {
-      const emp = employers.find(e => e.id === empId);
+    function openManualSingleWa(empId) {
+      const emp = employers.find(e => Number(e.id) === Number(empId));
       if (!emp) return;
-      activeModalId = emp.id;
-      draftCheckOnly = Boolean(emp.check);
-      draftMissing = draftCheckOnly ? [] : [...emp.missing];
-      draftPendingTransfer = draftCheckOnly ? [] : [...(emp.pendingTransferMonths || [])];
-      draftClearedTransfer = [...(emp.clearedTransferMonths || [])];
-      document.getElementById("modalTitle").textContent = `${emp.id}. ${emp.name}`;
-      document.getElementById("modalEmail").value = emp.email || "";
+      const month = Number(document.getElementById("defaultMonth").value) || emp.lastFileMonth || 12;
+      const amount = (document.getElementById("defaultAmount").value || emp.lastFileAmount || "").trim();
+      const msg = composeTransferMsg(emp.name, month, amount);
+      window.open(buildWaLink(emp.phone, msg), "_blank", "noopener,noreferrer");
+    }
+
+    function openEmpModal(empId) {
+      const emp = employers.find(e => Number(e.id) === Number(empId));
+      if (!emp) return;
+      activeEmpId = emp.id;
+      document.getElementById("modalTitle").textContent = emp.name;
       document.getElementById("modalPhone").value = emp.phone || "";
-      document.getElementById("modalNote").value = emp.note || "";
-
-      const defaultMonth = emp.lastFileMonth || (draftPendingTransfer.length > 0 ? draftPendingTransfer[0] : (draftMissing.length > 0 ? draftMissing[0] : 11));
-      document.getElementById("mailReqMonth").value = String(defaultMonth);
-      document.getElementById("composerMonth").value = String(defaultMonth);
-      document.getElementById("composerAmount").value = emp.lastFileAmount || "";
-
-      renderModalMonths(emp);
-      refreshModalMailComposer();
-      refreshModalComposer();
-      updateQuickActionsPreview();
+      document.getElementById("modalMonth").value = String(emp.lastFileMonth || 12);
+      document.getElementById("modalAmount").value = emp.lastFileAmount || "";
+      refreshModalMsg();
       document.getElementById("empModal").classList.add("open");
     }
 
-    function renderModalMonths(emp) {
-      const summary = document.getElementById("modalSummary");
-      if (draftCheckOnly) {
-        summary.innerHTML = `<span class="badge b-chk">סטטוס: לבדיקה</span>`;
-      } else {
-        const xferList = normalizeMonthList(draftPendingTransfer);
-        const missList = normalizeMonthList(draftMissing).filter(m => !xferList.includes(m));
-        const parts = [];
-        if (xferList.length > 0) {
-          parts.push(`<span class="badge b-xfer">צריך העברה: ${xferList.join(", ")}</span>`);
-        }
-        if (missList.length > 0) {
-          parts.push(`<span class="badge b-miss">לא שודרו: ${missList.join(", ")}</span>`);
-        } else if (xferList.length === 0) {
-          parts.push(`<span class="badge b-sent">סטטוס: הכל משודר</span>`);
-        }
-        summary.innerHTML = parts.join(" ");
-      }
-
-      const container = document.getElementById("modalMonths");
-      container.innerHTML = MONTHS.map(m => {
-        const isXfer = !draftCheckOnly && draftPendingTransfer.includes(m);
-        const isMiss = !draftCheckOnly && !isXfer && draftMissing.includes(m);
-        let cls = isMiss ? "miss" : "sent";
-        let stateLabel = isMiss ? "לא שודר" : "שודר";
-        let subLabel = "";
-        if (draftCheckOnly) {
-          cls = "sent";
-          stateLabel = "לבדיקה";
-        } else if (isXfer) {
-          cls = "xfer";
-          stateLabel = "צריך העברה";
-          subLabel = `<span class="m-sub">ממתין להעברה</span>`;
-        }
-        return `<div class="m-btn ${cls}" onclick="toggleDraftMonth(${m})">
-          <span>חודש ${m} — ${stateLabel}</span>
-          ${subLabel}
-        </div>`;
-      }).join("");
-      updateQuickActionsPreview();
+    function refreshModalMsg() {
+      const emp = employers.find(e => Number(e.id) === Number(activeEmpId));
+      if (!emp) return;
+      const month = Number(document.getElementById("modalMonth").value) || 12;
+      const amount = (document.getElementById("modalAmount").value || "").trim();
+      document.getElementById("modalMessage").value = composeTransferMsg(emp.name, month, amount);
     }
 
-    function applyDraftToEmployer(emp, shouldRenderTable = true) {
+    async function sendAutoWhatsAppFromModal() {
+      const emp = employers.find(e => Number(e.id) === Number(activeEmpId));
       if (!emp) return;
-      emp.email = (document.getElementById("modalEmail").value || "").trim();
-      emp.phone = (document.getElementById("modalPhone").value || "").trim();
-      emp.check = Boolean(draftCheckOnly);
-      emp.pendingTransferMonths = draftCheckOnly ? [] : normalizeMonthList(draftPendingTransfer);
-      const baseMissing = draftCheckOnly ? [] : normalizeMonthList(draftMissing);
-      emp.missing = normalizeMonthList([...baseMissing, ...emp.pendingTransferMonths]);
-      emp.clearedTransferMonths = normalizeMonthList(draftClearedTransfer);
-      emp.note = (document.getElementById("modalNote").value || "").trim();
-      emp.lastFileMonth = Number(document.getElementById("composerMonth").value) || emp.lastFileMonth || 0;
-      emp.lastFileAmount = (document.getElementById("composerAmount").value || "").trim();
-      emp.updatedAt = Date.now();
-      saveAll(false, true);
-      if (shouldRenderTable) render();
-    }
-
-    function markEmployerForCheckOnly() {
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      draftCheckOnly = true;
-      draftMissing = [];
-      draftPendingTransfer = [];
-      document.getElementById("modalNote").value = "לבדיקה";
-      renderModalMonths(emp);
-      applyDraftToEmployer(emp, true);
-      setStatus(`"${emp.name}" סומן כ"לבדיקה".`);
-    }
-
-    function scheduleModalAutoSave() {
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      clearTimeout(modalSaveTimer);
-      modalSaveTimer = setTimeout(() => {
-        applyDraftToEmployer(emp, true);
-        setStatus(`נשמר עבור "${emp.name}".`);
-      }, 350);
-    }
-
-    function toggleDraftMonth(m) {
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      if (draftCheckOnly) {
-        draftCheckOnly = false;
-        draftMissing = [m];
-        draftPendingTransfer = [];
-        draftClearedTransfer = draftClearedTransfer.filter(x => x !== m);
-        if (document.getElementById("modalNote").value.trim() === "לבדיקה") {
-          document.getElementById("modalNote").value = "";
-        }
-        renderModalMonths(emp);
-        applyDraftToEmployer(emp, true);
-        setStatus(`הוסר מצב "לבדיקה" וסומן חודש ${m} כ"לא שודר" עבור "${emp.name}".`);
+      const rawPhone = document.getElementById("modalPhone").value || emp.phone;
+      const phone = normalizePhone(rawPhone);
+      const month = Number(document.getElementById("modalMonth").value) || 12;
+      const amount = (document.getElementById("modalAmount").value || "").trim();
+      const message = document.getElementById("modalMessage").value || composeTransferMsg(emp.name, month, amount);
+      if (!phone) {
+        setStatus("נא להזין מספר טלפון תקין.");
         return;
       }
-
-      const isXfer = draftPendingTransfer.includes(m);
-      const isMiss = draftMissing.includes(m);
-
-      if (isXfer || isMiss) {
-        draftPendingTransfer = draftPendingTransfer.filter(x => x !== m);
-        draftMissing = draftMissing.filter(x => x !== m);
-        if (!draftClearedTransfer.includes(m)) {
-          draftClearedTransfer.push(m);
-          draftClearedTransfer.sort((a, b) => a - b);
-        }
-        const curNote = document.getElementById("modalNote").value.trim();
-        if (curNote.includes("העברה")) {
-          document.getElementById("modalNote").value = "";
-        }
-      } else {
-        draftMissing.push(m);
-        draftMissing.sort((a, b) => a - b);
-        draftClearedTransfer = draftClearedTransfer.filter(x => x !== m);
-      }
-
-      renderModalMonths(emp);
-      applyDraftToEmployer(emp, true);
-      setStatus(`חודש ${m} עודכן ונשמר עבור "${emp.name}".`);
+      emp.phone = rawPhone.trim();
+      emp.lastFileMonth = month;
+      emp.lastFileAmount = amount;
+      saveAll(false, true);
+      await dispatchAutoWhatsAppBatch([{ to: phone, phone, employerName: emp.name, month, amount, message }]);
+      render();
+      setStatus(`נשלחה הודעה אוטומטית עבור "${emp.name}".`);
     }
 
-    function togglePendingTransferForComposerMonth() {
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      draftCheckOnly = false;
-      const m = Number(document.getElementById("composerMonth").value) || 11;
-      const idx = draftPendingTransfer.indexOf(m);
-      if (idx >= 0) {
-        draftPendingTransfer.splice(idx, 1);
-        setStatus(`הוסר סימון "צריך העברה" לחודש ${m} עבור "${emp.name}".`);
-      } else {
-        draftPendingTransfer.push(m);
-        draftPendingTransfer.sort((a, b) => a - b);
-        draftClearedTransfer = draftClearedTransfer.filter(x => x !== m);
-        if (!draftMissing.includes(m)) {
-          draftMissing.push(m);
-          draftMissing.sort((a, b) => a - b);
-        }
-        setStatus(`חודש ${m} סומן כ"צריך העברה" עבור "${emp.name}".`);
-      }
-      renderModalMonths(emp);
-      applyDraftToEmployer(emp, true);
+    function openDirectWhatsAppFromModal() {
+      const phone = document.getElementById("modalPhone").value || "";
+      const msg = document.getElementById("modalMessage").value || "";
+      window.open(buildWaLink(phone, msg), "_blank", "noopener,noreferrer");
     }
 
-    function modalMarkAllSent(keepOpen = true) {
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      draftCheckOnly = false;
-      draftMissing = [];
-      draftPendingTransfer = [];
-      draftClearedTransfer = [...MONTHS];
-      const curNote = document.getElementById("modalNote").value.trim();
-      if (curNote === "לבדיקה" || curNote.includes("העברה")) {
-        document.getElementById("modalNote").value = "";
-      }
-      renderModalMonths(emp);
-      applyDraftToEmployer(emp, true);
-      setStatus(`כל החודשים של "${emp.name}" סומנו כשודר ונשמרו.`);
-      if (!keepOpen) closeModal("empModal");
-    }
-
-    function saveModalChanges(shouldClose = true) {
-      clearTimeout(modalSaveTimer);
-      const emp = employers.find(e => e.id === activeModalId);
-      if (!emp) return;
-      applyDraftToEmployer(emp, true);
-      if (shouldClose) closeModal("empModal");
-      setStatus(`הנתונים של "${emp.name}" נשמרו בענן.`);
-    }
-
-    function buildCleanReportNote(emp, breakdown) {
-      let raw = String(emp.note || "").trim();
-      if (raw === "הכל משודר" || raw === "לבדיקה" || raw.includes("צריך העברה")) {
-        raw = "";
-      }
-      return raw || "—";
-    }
-
-    function openSummaryReport() {
-      const nowStr = new Date().toLocaleString("he-IL");
-      let withMissing = 0;
-      let withXfer = 0;
-      let toCheck = 0;
-      let allSent = 0;
-      let cleanedNotes = false;
-
-      const tbody = document.getElementById("reportTbody");
-      tbody.innerHTML = "";
-      const reportRows = [];
-
-      for (const emp of employers) {
-        const b = getEmployerMonthBreakdown(emp);
-        const origNote = String(emp.note || "").trim();
-        const cleanNote = buildCleanReportNote(emp, b);
-        if (origNote && (origNote === "הכל משודר" || origNote.includes("צריך העברה"))) {
-          emp.note = cleanNote === "—" ? "" : cleanNote;
-          cleanedNotes = true;
-        }
-
-        if (b.isCheck) {
-          toCheck++;
-        } else {
-          if (b.untransmittedMonths.length > 0) withMissing++;
-          if (b.xferMonths.length > 0) withXfer++;
-          if (b.isAllSent) allSent++;
-        }
-
-        const sentMonthsText = b.isCheck
-          ? "—"
-          : (b.sentMonths.length > 0 ? b.sentMonths.join(", ") : "אין");
-
-        let statusLines = [];
-        if (b.isCheck) {
-          statusLines.push("לבדיקה");
-        } else {
-          if (b.xferMonths.length > 0) {
-            statusLines.push(`צריך העברה: ${b.xferMonths.join(", ")}`);
-          }
-          if (b.untransmittedMonths.length > 0) {
-            statusLines.push(`לא שודרו: ${b.untransmittedMonths.join(", ")}`);
-          }
-          if (b.isAllSent) {
-            statusLines.push("הכל משודר");
-          }
-        }
-
-        const statusPlain = statusLines.join(" | ");
-        const statusHtml = statusLines.map(line => `<div class="report-line">${escHtml(line)}</div>`).join("");
-        const contactText = [emp.email, emp.phone].filter(Boolean).join(" | ") || "—";
-
-        reportRows.push({
-          id: emp.id,
-          name: emp.name,
-          contact: contactText,
-          sentMonths: sentMonthsText,
-          statusText: statusPlain,
-          note: cleanNote
-        });
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${emp.id}</td>
-          <td><strong>${escHtml(emp.name)}</strong></td>
-          <td>${escHtml(contactText)}</td>
-          <td>${escHtml(sentMonthsText)}</td>
-          <td>${statusHtml}</td>
-          <td>${escHtml(cleanNote)}</td>
-        `;
-        tbody.appendChild(tr);
-      }
-
-      if (cleanedNotes) {
+    function saveModalAndClose() {
+      const emp = employers.find(e => Number(e.id) === Number(activeEmpId));
+      if (emp) {
+        emp.phone = (document.getElementById("modalPhone").value || "").trim();
+        emp.lastFileMonth = Number(document.getElementById("modalMonth").value) || 12;
+        emp.lastFileAmount = (document.getElementById("modalAmount").value || "").trim();
         saveAll(false, true);
         render();
       }
-
-      const metaObj = {
-        total: employers.length,
-        withMissing,
-        withXfer,
-        toCheck,
-        allSent,
-        generatedAt: nowStr
-      };
-      latestReportPayload = { meta: metaObj, rows: reportRows };
-
-      document.getElementById("reportMeta").innerHTML = `
-        <div><strong>סה"כ מעסיקים:</strong> ${employers.length}</div>
-        <div><strong>לא שודרו:</strong> ${withMissing}</div>
-        <div><strong>צריך העברה:</strong> ${withXfer}</div>
-        <div><strong>לבדיקה:</strong> ${toCheck}</div>
-        <div><strong>הכל משודר:</strong> ${allSent}</div>
-        <div><strong>הופק בתאריך:</strong> ${escHtml(nowStr)}</div>
-      `;
-
-      document.getElementById("reportMailStatus").textContent = "";
-      document.getElementById("reportModal").classList.add("open");
+      closeModal();
     }
 
-    async function sendSummaryReportEmail() {
-      if (!WEB_APP_URL) {
-        document.getElementById("reportMailStatus").textContent = "חסרה כתובת Web App לשליחת הדוח.";
-        return;
-      }
-      if (!latestReportPayload) {
-        openSummaryReport();
-      }
-
-      const recipients = [];
-      if (document.getElementById("repMailTifaul")?.checked) {
-        recipients.push("tifaul.company@gmail.com");
-      }
-      if (document.getElementById("repMailBahaa")?.checked) {
-        recipients.push("bahaa.misrad@gmail.com");
-      }
-
-      const extraRaw = (document.getElementById("repExtraEmails")?.value || "").trim();
-      if (extraRaw) {
-        for (const part of extraRaw.split(/[,;\s]+/)) {
-          const clean = part.trim();
-          if (clean && clean.includes("@") && !recipients.includes(clean)) {
-            recipients.push(clean);
-          }
-        }
-      }
-
-      if (recipients.length === 0) {
-        document.getElementById("reportMailStatus").textContent = "בחר לפחות מייל אחד או הקלד כתובת מייל תקינה.";
-        return;
-      }
-
-      const btn = document.getElementById("sendReportMailBtn");
-      const statusEl = document.getElementById("reportMailStatus");
-      if (btn) btn.disabled = true;
-      try {
-        statusEl.textContent = `שולח דוח ריכוז אל: ${recipients.join(", ")}...`;
-        await fetch(WEB_APP_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "sendSummaryReport",
-            recipients,
-            report: latestReportPayload
-          })
-        });
-        statusEl.textContent = `נשלחה בקשת שליחת הדוח אל: ${recipients.join(", ")}.`;
-      } catch (e) {
-        statusEl.textContent = "אירעה תקלה בשליחת הדוח.";
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+    function closeModal() {
+      activeEmpId = null;
+      document.getElementById("empModal").classList.remove("open");
     }
 
-    function closeModal(modalId) {
-      if (modalId === "empModal") activeModalId = null;
-      document.getElementById(modalId).classList.remove("open");
+    function onBackdropClick(ev) {
+      if (ev.target && ev.target.id === "empModal") closeModal();
     }
 
-    function onBackdropClick(ev, modalId) {
-      if (ev.target && ev.target.id === modalId) closeModal(modalId);
+    function toggleSelect(id, checked) {
+      if (checked) selectedIds.add(Number(id));
+      else selectedIds.delete(Number(id));
+    }
+
+    function toggleAll(checked) {
+      selectedIds.clear();
+      if (checked) employers.forEach(e => selectedIds.add(Number(e.id)));
+      render();
+    }
+
+    function getStatusBadge(emp) {
+      if (emp.check) return `<span class="badge b-chk">לבדיקה</span>`;
+      if (Array.isArray(emp.missing) && emp.missing.length > 0) {
+        return `<span class="badge b-miss">לא שודרו: ${emp.missing.join(", ")}</span>`;
+      }
+      return `<span class="badge b-sent">הכל משודר</span>`;
     }
 
     function render() {
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
       const tbody = document.getElementById("tbody");
       tbody.innerHTML = "";
-
-      const filtered = getFilteredEmployers();
-
-      for (const emp of filtered) {
-        const badges = getEmployerBadges(emp);
-        const isChecked = selectedEmployerIds.has(Number(emp.id));
+      for (const emp of employers) {
+        if (q && !emp.name.toLowerCase().includes(q) && !(emp.phone || "").includes(q)) continue;
         const tr = document.createElement("tr");
-        tr.className = "emp-row";
-        tr.onclick = () => openEmployerModal(emp.id);
         tr.innerHTML = `
-          <td style="text-align:center;" onclick="event.stopPropagation()">
-            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleEmployerSelection(${emp.id}, this.checked)" />
+          <td><input type="checkbox" ${selectedIds.has(Number(emp.id)) ? "checked" : ""} onchange="toggleSelect(${emp.id}, this.checked)" /></td>
+          <td><strong>${esc(emp.name)}</strong></td>
+          <td>${emp.phone ? esc(emp.phone) : '<span class="muted">—</span>'}</td>
+          <td>${getStatusBadge(emp)}</td>
+          <td>
+            <div class="form-row" style="gap:6px;">
+              <button class="small auto-wa" onclick="sendAutoSingleEmployer(${emp.id})">⚡ אוטומטי</button>
+              <button class="small whatsapp" onclick="openManualSingleWa(${emp.id})">💬 וואטסאפ</button>
+              <button class="small secondary" onclick="openEmpModal(${emp.id})">פרטים</button>
+            </div>
           </td>
-          <td data-label="#">${emp.id}</td>
-          <td data-label="מעסיק"><strong>${escHtml(emp.name)}</strong></td>
-          <td data-label="מייל">${emp.email ? escHtml(emp.email) : '<span class="muted">—</span>'}</td>
-          <td data-label="טלפון">${emp.phone ? escHtml(emp.phone) : '<span class="muted">—</span>'}</td>
-          <td data-label="סטטוס">${badges.join(" ")}</td>
-          <td><button class="small secondary" onclick="event.stopPropagation(); openEmployerModal(${emp.id})">פתח חלון נתונים</button></td>
         `;
         tbody.appendChild(tr);
       }
-      updateSelectedCountLabel();
-      renderPendingWhatsApp();
-    }
-
-    function escHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function escAttr(str) {
-      return escHtml(str).replace(/'/g, "&#39;");
     }
 
     async function syncFromCloud(silent = false) {
-      if (!WEB_APP_URL || isSyncing) {
-        if (!silent && !WEB_APP_URL) setStatus("מוצגים הנתונים השמורים במערכת.");
-        return;
-      }
-      isSyncing = true;
       try {
-        if (!silent) setStatus("מסנכרן מול השרת והמייל...");
+        if (!silent) setStatus("מסנכרן...");
         const sep = WEB_APP_URL.includes("?") ? "&" : "?";
         const resp = await fetch(`${WEB_APP_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
         const data = await resp.json();
-
-        if (data && data.cloudState) {
-          if (Array.isArray(data.cloudState.pendingWhatsApp)) {
-            pendingWhatsAppList = data.cloudState.pendingWhatsApp;
-          }
-
-          if (Array.isArray(data.cloudState.employers)) {
-            let changed = false;
-
-            for (const remoteEmp of data.cloudState.employers) {
-              if (!remoteEmp || !remoteEmp.name) continue;
-              let localEmp = employers.find(e => e.name === remoteEmp.name);
-
-              const remoteMissing = normalizeMonthList(remoteEmp.missing);
-              const remotePendingXfer = normalizeMonthList(remoteEmp.pendingTransferMonths);
-              const remoteClearedXfer = normalizeMonthList(remoteEmp.clearedTransferMonths);
-
-              if (!localEmp) {
-                const nextId = employers.reduce((max, e) => Math.max(max, Number(e.id) || 0), 0) + 1;
-                localEmp = normalizeEmployer({
-                  id: remoteEmp.id || nextId,
-                  name: remoteEmp.name,
-                  email: remoteEmp.email || "",
-                  phone: remoteEmp.phone || "",
-                  missing: remoteMissing,
-                  pendingTransferMonths: remotePendingXfer,
-                  clearedTransferMonths: remoteClearedXfer,
-                  check: Boolean(remoteEmp.check),
-                  note: remoteEmp.note || "",
-                  updatedAt: remoteEmp.updatedAt || Date.now()
-                }, employers.length);
-                employers.push(localEmp);
-                changed = true;
-              } else {
-                const remoteTs = Number(remoteEmp.updatedAt) || 0;
-                const localTs = Number(localEmp.updatedAt) || 0;
-
-                const mergedCleared = normalizeMonthList([
-                  ...(localEmp.clearedTransferMonths || []),
-                  ...remoteClearedXfer
-                ]);
-                if (JSON.stringify(mergedCleared) !== JSON.stringify(localEmp.clearedTransferMonths || [])) {
-                  localEmp.clearedTransferMonths = mergedCleared;
-                  changed = true;
-                }
-
-                if (remoteTs > localTs) {
-                  if (typeof remoteEmp.email === "string" && remoteEmp.email !== localEmp.email) {
-                    localEmp.email = remoteEmp.email;
-                    changed = true;
-                  }
-                  if (typeof remoteEmp.phone === "string" && remoteEmp.phone !== localEmp.phone) {
-                    localEmp.phone = remoteEmp.phone;
-                    changed = true;
-                  }
-                  if (typeof remoteEmp.note === "string" && remoteEmp.note !== localEmp.note) {
-                    localEmp.note = remoteEmp.note;
-                    changed = true;
-                  }
-                  if (JSON.stringify(remoteMissing) !== JSON.stringify(localEmp.missing)) {
-                    localEmp.missing = remoteMissing;
-                    changed = true;
-                  }
-                  const filteredRemoteXfer = remotePendingXfer.filter(m => !localEmp.clearedTransferMonths.includes(m));
-                  if (JSON.stringify(filteredRemoteXfer) !== JSON.stringify(localEmp.pendingTransferMonths || [])) {
-                    localEmp.pendingTransferMonths = filteredRemoteXfer;
-                    changed = true;
-                  }
-                  if (typeof remoteEmp.check === "boolean" && remoteEmp.check !== localEmp.check) {
-                    localEmp.check = remoteEmp.check;
-                    changed = true;
-                  }
-                  localEmp.updatedAt = remoteTs;
-                } else {
-                  if (remoteEmp.email && !localEmp.email) {
-                    localEmp.email = remoteEmp.email;
-                    changed = true;
-                  }
-                  if (remoteEmp.phone && !localEmp.phone) {
-                    localEmp.phone = remoteEmp.phone;
-                    changed = true;
-                  }
-                }
-              }
-
-              if (remoteEmp.months && typeof remoteEmp.months === "object") {
-                for (const [ym, info] of Object.entries(remoteEmp.months)) {
-                  const mNum = Number(ym.split("-")[1]);
-                  if (!(mNum >= 1 && mNum <= 12)) continue;
-                  const isCleared = (localEmp.clearedTransferMonths || []).includes(mNum);
-                  if (
-                    info &&
-                    info.status === "PENDING_TRANSFER" &&
-                    !isCleared &&
-                    localEmp.missing.includes(mNum) &&
-                    remotePendingXfer.includes(mNum)
-                  ) {
-                    if (!Array.isArray(localEmp.pendingTransferMonths)) localEmp.pendingTransferMonths = [];
-                    if (!localEmp.pendingTransferMonths.includes(mNum)) {
-                      localEmp.pendingTransferMonths.push(mNum);
-                      localEmp.pendingTransferMonths.sort((a, b) => a - b);
-                      changed = true;
-                    }
-                  } else if (info && info.status === "SENT" && !(localEmp.pendingTransferMonths || []).includes(mNum)) {
-                    if (localEmp.missing.includes(mNum) || localEmp.check) {
-                      localEmp.missing = localEmp.missing.filter(x => x !== mNum);
-                      localEmp.check = false;
-                      changed = true;
-                    }
-                  }
-                }
-              }
-            }
-
-            if (changed) {
-              saveAll(false, false);
-            }
-            render();
-          }
-
-          setStatus(`עודכן בכניסה (${new Date().toLocaleTimeString("he-IL")}).`);
+        if (data && data.cloudState && Array.isArray(data.cloudState.employers) && data.cloudState.employers.length > 0) {
+          employers = data.cloudState.employers;
+          saveAll(false, false);
+          render();
         }
-      } catch (err) {
-        if (!silent) setStatus("לא ניתן למשוך כעת מהשרת — הנתונים המקומיים נשמרו.");
-      } finally {
-        isSyncing = false;
+        setStatus(`עודכן (${new Date().toLocaleTimeString("he-IL")}).`);
+      } catch (e) {
+        if (!silent) setStatus("הנתונים המקומיים מוצגים.");
       }
     }
 
-    function formatMoneyAmount(num) {
-      if (!Number.isFinite(num)) return null;
-      const rounded = Math.round(num * 100) / 100;
-      if (rounded < 0 || rounded >= 100000000) return null;
-      const hasCents = Math.abs(rounded % 1) > 0.0001;
-      return rounded.toLocaleString("en-US", {
-        minimumFractionDigits: hasCents ? 2 : 0,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function extractAmountFromText(text) {
-      const raw = String(text || "");
-
-      // 1. עדיפות ראשונה: סך ההפרשות הכולל בקובץ
-      const bakovetzMatches = [...raw.matchAll(/<SACH-HAFRASHOT-BAKOVETZ[^>]*>\s*([\d,]+(?:\.\d{1,2})?)\s*<\/SACH-HAFRASHOT-BAKOVETZ>/gi)];
-      if (bakovetzMatches.length > 0) {
-        const totalBakovetz = bakovetzMatches.reduce((acc, m) => {
-          const val = Number(String(m[1]).replace(/,/g, ""));
-          return acc + (Number.isFinite(val) ? val : 0);
-        }, 0);
-        const formatted = formatMoneyAmount(totalBakovetz);
-        if (formatted) return formatted;
-      }
-
-      // 2. עדיפות שנייה: חיבור כל סכומי ההפרשות המפוצלות
-      const hafrashaMatches = [...raw.matchAll(/<SCHUM-HAFRASHA[^>]*>\s*([\d,]+(?:\.\d{1,2})?)\s*<\/SCHUM-HAFRASHA>/gi)];
-      if (hafrashaMatches.length > 0) {
-        const sumHafrasha = hafrashaMatches.reduce((acc, m) => {
-          const val = Number(String(m[1]).replace(/,/g, ""));
-          return acc + (Number.isFinite(val) ? val : 0);
-        }, 0);
-        const formatted = formatMoneyAmount(sumHafrasha);
-        if (formatted) return formatted;
-      }
-
-      // 3. עדיפות שלישית: תגיות סכום כלליות אחרות לא אפסיות
-      const sumTags = [];
-      for (const m of raw.matchAll(/<(?:[A-Za-z0-9_]*:)?(?:Sach-Hafkadot|SachHafkadot|TotalHafkadot|TotalTashlum|TotalSum|TotalAmount|Total|Sum|Amount|Schum|SCHUM-HAFKADA-KOLEL|SACH-HAFKADA-KUPA-H-P)[^>]*>\s*([\d,]+(?:\.\d{1,2})?)\s*<\/(?:[A-Za-z0-9_]*:)?(?:Sach-Hafkadot|SachHafkadot|TotalHafkadot|TotalTashlum|TotalSum|TotalAmount|Total|Sum|Amount|Schum|SCHUM-HAFKADA-KOLEL|SACH-HAFKADA-KUPA-H-P)>/gi)) {
-        const num = Number(String(m[1]).replace(/,/g, ""));
-        if (Number.isFinite(num) && num > 0 && num < 100000000) {
-          sumTags.push(num);
-        }
-      }
-      if (sumTags.length > 0) {
-        return formatMoneyAmount(Math.max(...sumTags));
-      }
-
-      // 4. גיבוי לטקסט חופשי / דוחות / מטבע
-      const candidates = [];
-      const labeledMatches = raw.matchAll(/(?:סכום\s*כולל|סכום|סה["״]?כ|לתשלום|סך הכל|total|amount|sum|שווי)[^\d\n]{0,25}([\d,]+(?:\.\d{1,2})?)/gi);
-      for (const m of labeledMatches) {
-        const num = Number(String(m[1]).replace(/,/g, ""));
-        if (Number.isFinite(num) && num >= 10 && num < 100000000) {
-          candidates.push(num);
-        }
-      }
-
-      if (candidates.length === 0) {
-        const currencyMatches = raw.matchAll(/(?:₪|ש["״]?ח|ILS)\s*([\d,]+(?:\.\d{1,2})?)|([\d,]+(?:\.\d{1,2})?)\s*(?:₪|ש["״]?ח|ILS)/gi);
-        for (const m of currencyMatches) {
-          const rawVal = m[1] || m[2];
-          const num = Number(String(rawVal).replace(/,/g, ""));
-          if (Number.isFinite(num) && num >= 10 && num < 100000000) {
-            candidates.push(num);
-          }
-        }
-      }
-
-      if (candidates.length === 0) return null;
-      return formatMoneyAmount(Math.max(...candidates));
-    }
-
-    function extractPrimaryMonthFromFile(text) {
-      const raw = String(text || "");
-
-      const maskoretMatch = raw.match(/<CHODESH-MASKORET[^>]*>\s*(202\d)-(0[1-9]|1[0-2])-\d{2}\s*<\/CHODESH-MASKORET>/i);
-      if (maskoretMatch) return Number(maskoretMatch[2]);
-
-      const yyyymmdd = raw.match(/\b(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\b/);
-      if (yyyymmdd) return Number(yyyymmdd[2]);
-
-      const iso = raw.match(/\b(202\d)-(0[1-9]|1[0-2])\b/);
-      if (iso) return Number(iso[2]);
-
-      const slash = raw.match(/\b(0?[1-9]|1[0-2])\/(202\d)\b/);
-      if (slash) return Number(slash[1]);
-
-      const word = raw.match(/חודש\s*(0?[1-9]|1[0-2])\b/);
-      if (word) return Number(word[1]);
-
-      return null;
-    }
-
-    function matchEmployerFromFile(fileName, text) {
-      const raw = String(text || "");
-      const xmlEmployerNames = [...raw.matchAll(/<(?:SHEM-MAASIK|SHEM-GOREM-SHOLECH)[^>]*>([^<]+)<\/(?:SHEM-MAASIK|SHEM-GOREM-SHOLECH)>/gi)]
-        .map(m => String(m[1] || "").trim())
-        .filter(Boolean);
-
-      const combined = `${fileName}\n${xmlEmployerNames.join("\n")}\n${raw}`;
-
-      const cleanName = s => String(s || "")
-        .replace(/\bבע["״]?מ\b/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      return employers.find(e => {
-        if (!e.name) return false;
-        if (combined.includes(e.name)) return true;
-        const normEmp = cleanName(e.name);
-        if (normEmp.length >= 3 && xmlEmployerNames.some(xn => cleanName(xn).includes(normEmp) || normEmp.includes(cleanName(xn)))) {
-          return true;
-        }
-        return false;
-      }) || null;
-    }
-
-    function copyDraftMessage(textareaId) {
-      const el = document.getElementById(textareaId);
-      if (!el) return;
-      el.select();
-      navigator.clipboard?.writeText(el.value).catch(() => {});
-      setStatus("ההודעה הועתקה ללוח.");
-    }
-
-    const dropzone = document.getElementById("dropzone");
-    const fileInput = document.getElementById("fileInput");
-    const filePreview = document.getElementById("filePreview");
-    const fileAlertBox = document.getElementById("fileAlertBox");
-
-    ["dragenter", "dragover"].forEach(ev => {
-      dropzone.addEventListener(ev, e => {
-        e.preventDefault();
-        dropzone.classList.add("dragover");
-      });
-    });
-    ["dragleave", "drop"].forEach(ev => {
-      dropzone.addEventListener(ev, e => {
-        e.preventDefault();
-        dropzone.classList.remove("dragover");
-      });
-    });
-    dropzone.addEventListener("drop", e => {
-      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) handleUploadedFile(f);
-    });
-    fileInput.addEventListener("change", e => {
-      const f = e.target.files && e.target.files[0];
-      if (f) handleUploadedFile(f);
-    });
-
-    function handleUploadedFile(file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const text = String(reader.result || "");
-        const combined = `${file.name}\n${text}`;
-        const matchedEmp = matchEmployerFromFile(file.name, text);
-        const primaryMonth = extractPrimaryMonthFromFile(combined);
-        const amountStr = extractAmountFromText(text);
-
-        const isMissingMonth = Boolean(
-          matchedEmp &&
-          primaryMonth &&
-          Array.isArray(matchedEmp.missing) &&
-          matchedEmp.missing.includes(primaryMonth)
-        );
-
-        const draftedMessage = composeTransferMessage(
-          matchedEmp ? matchedEmp.name : "",
-          primaryMonth,
-          amountStr
-        );
-
-        if (matchedEmp) {
-          if (primaryMonth) matchedEmp.lastFileMonth = primaryMonth;
-          if (amountStr) matchedEmp.lastFileAmount = amountStr;
-          matchedEmp.updatedAt = Date.now();
-          saveAll(false, true);
-        }
-
-        filePreview.style.display = "block";
-        filePreview.textContent =
-          `קובץ: ${file.name} (${file.size} בתים)\n` +
-          `מעסיק מזוהה: ${matchedEmp ? matchedEmp.name : "לא זוהה אוטומטית"}\n` +
-          `חודש שזוהה: ${primaryMonth ? `חודש ${primaryMonth}` : "לא זוהה חודש"}\n` +
-          `סכום כולל שזוהה: ${amountStr ? `${amountStr} ₪` : "לא זוהה סכום"}\n\n` +
-          `תקציר תוכן:\n${text.slice(0, 260)}`;
-
-        const waUrl = buildWhatsAppUrl(matchedEmp ? matchedEmp.phone : "", draftedMessage);
-
-        if (matchedEmp && isMissingMonth) {
-          pendingWhatsAppList.unshift({
-            key: `${matchedEmp.name}|${primaryMonth}|${file.name}|${Date.now()}`,
-            employerName: matchedEmp.name,
-            phone: matchedEmp.phone || "",
-            missingMonths: [primaryMonth],
-            amount: amountStr || null,
-            fileName: file.name,
-            message: draftedMessage,
-            createdAt: Date.now(),
-            handled: false
-          });
-          saveAll(false, true);
-          renderPendingWhatsApp();
-        }
-
-        fileAlertBox.style.display = "block";
-        fileAlertBox.className = isMissingMonth ? "alert-box" : "alert-box warn";
-        fileAlertBox.innerHTML = `
-          <div><strong>${isMissingMonth
-            ? `זוהה קובץ לחודש חסר (${primaryMonth}) אצל ${escHtml(matchedEmp.name)}${amountStr ? ` — סכום כולל ${escHtml(amountStr)} ₪` : ""} — נוסחה הודעה אוטומטית:`
-            : `נוסחה הודעה אוטומטית לפי הקובץ${primaryMonth ? ` (חודש ${primaryMonth})` : ""}${amountStr ? ` — סכום כולל ${escHtml(amountStr)} ₪` : ""}:`
-          }</strong></div>
-          <textarea id="autoDraftTextarea" class="draft-msg">${escHtml(draftedMessage)}</textarea>
-          <div class="form-row" style="margin-top:8px;">
-            <a class="quick-link-btn wa" href="${escAttr(waUrl)}" target="_blank" rel="noopener noreferrer">💬 שלח וואטסאפ עם ההודעה</a>
-            <button class="small secondary" onclick="copyDraftMessage('autoDraftTextarea')">העתק הודעה</button>
-            ${matchedEmp ? `<button class="small secondary" onclick="openEmployerModal(${matchedEmp.id})">פתח כרטיס מעסיק</button>` : ""}
-          </div>
-        `;
-      };
-      reader.readAsText(file);
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     render();
-    syncFromCloud(false);
+    syncFromCloud(true);
   </script>
 </body>
 </html>
