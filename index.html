@@ -344,6 +344,24 @@
       font-weight: 600;
     }
 
+    .wa-queue-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .wa-queue-msg {
+      margin: 8px 0;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
     .report-mail-box {
       margin-bottom: 14px;
       padding: 12px 14px;
@@ -447,6 +465,7 @@
           <div class="subtitle">מתעדכן אוטומטית בכניסה לאפליקציה, מותאם לטלפון ולמחשב, שליחת בקשת xml + רשימת פיזור אוטומטית מהשרת, הודעות וואטסאפ, סימון העברה חסרה ומסמך ריכוז להדפסה.</div>
         </div>
         <div class="form-row">
+          <button class="whatsapp" id="openWaQueueBtn" onclick="openWaQueueModal()">💬 הודעות קבצים (0)</button>
           <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
           <button class="success" onclick="syncFromCloud(false)">סנכרן מייל וענן עכשיו</button>
           <button class="secondary" onclick="saveAll(true, true)">שמור מצב</button>
@@ -505,14 +524,6 @@
       </div>
     </div>
 
-    <div id="pendingWaCard" class="card" style="display:none;">
-      <div class="header-row" style="margin-bottom:8px;">
-        <h2 style="margin:0; font-size:17px;">הודעות וואטסאפ שזוהו עבור קבצים</h2>
-        <span class="muted">נוסחו אוטומטית לפי הקובץ, החודש והסכום</span>
-      </div>
-      <div id="pendingWaList" class="form-row"></div>
-    </div>
-
     <div class="card">
       <div class="header-row" style="margin-bottom:12px;">
         <input type="search" id="searchBox" placeholder="חיפוש מעסיק, מייל או טלפון..." oninput="render()" />
@@ -537,6 +548,16 @@
           <tbody id="tbody"></tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <div id="waQueueModal" class="modal-backdrop" onclick="onBackdropClick(event, 'waQueueModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>הודעות וואטסאפ שזוהו עבור קבצים</h2>
+        <button class="close-btn" onclick="closeModal('waQueueModal')">סגור ✕</button>
+      </div>
+      <div id="waQueueModalBody"></div>
     </div>
   </div>
 
@@ -1119,11 +1140,11 @@
       const cleanAmount = String(amountStr || "").trim();
       const amountDisplay = cleanAmount
         ? (cleanAmount.includes("₪") ? cleanAmount : `${cleanAmount} ₪`)
-        : "___ ₪";
+        : "____₪";
       const monthDisplay = monthNum ? String(monthNum) : "___";
 
       return (
-        `${RLM}שלום ${nameText}, הסכום שצריך להעביר הוא ${amountDisplay} עבור חודש ${monthDisplay}.\n` +
+        `${RLM}שלום ${nameText}, צריך להעביר סכום ${amountDisplay} עבור קופות הפנסיה עבור חודש ${monthDisplay}.\n` +
         `${RLM}אחרי שתבצע העברה, אשמח שתשלח צילום מסך.\n` +
         `${RLM}תודה!`
       );
@@ -1316,8 +1337,8 @@
           sumEl.innerHTML = `<span class="badge b-sent">הכל משודר</span>`;
         } else {
           const parts = [];
-          if (b.untransmittedMonths.length) parts.push(`<span class="badge b-miss">לא שודרו: ${b.untransmittedMonths.join(", ")}</span>`);
-          if (b.xferMonths.length) parts.push(`<span class="badge b-xfer">צריך העברה: ${b.xferMonths.join(", ")}</span>`);
+          if (b.untransmittedMonths.length > 0) parts.push(`<span class="badge b-miss">לא שודרו: ${b.untransmittedMonths.join(", ")}</span>`);
+          if (b.xferMonths.length > 0) parts.push(`<span class="badge b-xfer">צריך העברה: ${b.xferMonths.join(", ")}</span>`);
           sumEl.innerHTML = parts.join(" ");
         }
       }
@@ -1422,34 +1443,60 @@
       updateSelectedCountLabel();
     }
 
-    function renderPendingWhatsApp() {
-      const card = document.getElementById("pendingWaCard");
-      const listEl = document.getElementById("pendingWaList");
-      if (!card || !listEl) return;
+    function getFormattedItemMessage(item) {
+      const monthNum = Array.isArray(item.missingMonths) && item.missingMonths.length > 0
+        ? item.missingMonths[0]
+        : (item.month || 11);
+      return composeWhatsAppTransferText(item.employerName || "מעסיק", item.amount || "", monthNum);
+    }
 
+    function openWaQueueModal() {
+      renderWaQueueModalBody();
+      document.getElementById("waQueueModal").classList.add("open");
+    }
+
+    function renderWaQueueModalBody() {
+      const bodyEl = document.getElementById("waQueueModalBody");
+      if (!bodyEl) return;
       const activeItems = (pendingWhatsAppList || []).filter(item => item && !item.handled);
+
       if (activeItems.length === 0) {
-        card.style.display = "none";
-        listEl.innerHTML = "";
+        bodyEl.innerHTML = `<div class="muted" style="padding:12px 0;">אין כרגע הודעות קבצים שממתינות לטיפול.</div>`;
         return;
       }
 
-      card.style.display = "block";
-      listEl.innerHTML = "";
-
-      for (const item of activeItems.slice(0, 8)) {
-        const waUrl = buildWhatsAppUrl(item.phone || "", item.message || "");
-        const box = document.createElement("div");
-        box.style.cssText = "border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; background:#f8fafc; flex:1 1 280px;";
-        box.innerHTML = `
-          <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(item.employerName || "מעסיק")} ${item.amount ? `— ${escapeHtml(item.amount)} ₪` : ""}</div>
-          <div class="muted" style="margin-bottom:8px;">${escapeHtml(item.fileName || "")}</div>
-          <div class="form-row" style="gap:6px;">
+      bodyEl.innerHTML = "";
+      for (const item of activeItems) {
+        const msgText = getFormattedItemMessage(item);
+        const waUrl = buildWhatsAppUrl(item.phone || "", msgText);
+        const div = document.createElement("div");
+        div.className = "wa-queue-item";
+        div.innerHTML = `
+          <div class="header-row">
+            <div>
+              <strong>${escapeHtml(item.employerName || "מעסיק")}</strong>
+              ${item.phone ? `<span class="muted"> • ${escapeHtml(item.phone)}</span>` : ""}
+            </div>
+            <span class="muted">${escapeHtml(item.fileName || "")}</span>
+          </div>
+          <div class="wa-queue-msg">${escapeHtml(msgText)}</div>
+          <div class="form-row" style="gap:8px;">
             <a class="quick-link-btn wa" href="${waUrl}" target="_blank" rel="noopener noreferrer">💬 פתח וואטסאפ</a>
             <button class="small secondary" onclick="dismissPendingWa('${escapeJs(item.key || "")}')">סמן כטופל</button>
           </div>
         `;
-        listEl.appendChild(box);
+        bodyEl.appendChild(div);
+      }
+    }
+
+    function renderPendingWhatsApp() {
+      const btn = document.getElementById("openWaQueueBtn");
+      const activeCount = (pendingWhatsAppList || []).filter(item => item && !item.handled).length;
+      if (btn) {
+        btn.textContent = `💬 הודעות קבצים (${activeCount})`;
+      }
+      if (document.getElementById("waQueueModal")?.classList.contains("open")) {
+        renderWaQueueModalBody();
       }
     }
 
