@@ -1643,24 +1643,57 @@
       }
     }
 
+    function formatMoneyAmount(num) {
+      if (!Number.isFinite(num)) return null;
+      const rounded = Math.round(num * 100) / 100;
+      if (rounded < 0 || rounded >= 100000000) return null;
+      const hasCents = Math.abs(rounded % 1) > 0.0001;
+      return rounded.toLocaleString("en-US", {
+        minimumFractionDigits: hasCents ? 2 : 0,
+        maximumFractionDigits: 2
+      });
+    }
+
     function extractAmountFromText(text) {
+      const raw = String(text || "");
+
+      // 1. עדיפות ראשונה: סך ההפרשות הכולל בקובץ
+      const bakovetzMatches = [...raw.matchAll(/<SACH-HAFRASHOT-BAKOVETZ[^>]*>\s*([\d,]+(?:\.\d{1,2})?)\s*<\/SACH-HAFRASHOT-BAKOVETZ>/gi)];
+      if (bakovetzMatches.length > 0) {
+        const totalBakovetz = bakovetzMatches.reduce((acc, m) => {
+          const val = Number(String(m[1]).replace(/,/g, ""));
+          return acc + (Number.isFinite(val) ? val : 0);
+        }, 0);
+        const formatted = formatMoneyAmount(totalBakovetz);
+        if (formatted) return formatted;
+      }
+
+      // 2. עדיפות שנייה: חיבור כל סכומי ההפרשות המפוצלות
+      const hafrashaMatches = [...raw.matchAll(/<SCHUM-HAFRASHA[^>]*>\s*([\d,]+(?:\.\d{1,2})?)\s*<\/SCHUM-HAFRASHA>/gi)];
+      if (hafrashaMatches.length > 0) {
+        const sumHafrasha = hafrashaMatches.reduce((acc, m) => {
+          const val = Number(String(m[1]).replace(/,/g, ""));
+          return acc + (Number.isFinite(val) ? val : 0);
+        }, 0);
+        const formatted = formatMoneyAmount(sumHafrasha);
+        if (formatted) return formatted;
+      }
+
+      // 3. עדיפות שלישית: תגיות סכום כלליות אחרות לא אפסיות
       const sumTags = [];
-      for (const m of text.matchAll(/<(?:[A-Za-z0-9_]*:)?(?:Sach-Hafkadot|SachHafkadot|TotalHafkadot|TotalTashlum|TotalSum|TotalAmount|Total|Sum|Amount|Schum)[^>]*>([\d,]+(?:\.\d{1,2})?)<\/(?:[A-Za-z0-9_]*:)?(?:Sach-Hafkadot|SachHafkadot|TotalHafkadot|TotalTashlum|TotalSum|TotalAmount|Total|Sum|Amount|Schum)>/gi)) {
+      for (const m of raw.matchAll(/<(?:[A-Za-z0-9_]*:)?(?:Sach-Hafkadot|SachHafkadot|TotalHafkadot|TotalTashlum|TotalSum|TotalAmount|Total|Sum|Amount|Schum|SCHUM-HAFKADA-KOLEL|SACH-HAFKADA-KUPA-H-P)[^>]*>\s*([\d,]+(?:\.\d{1,2})?)\s*<\/(?:[A-Za-z0-9_]*:)?(?:Sach-Hafkadot|SachHafkadot|TotalHafkadot|TotalTashlum|TotalSum|TotalAmount|Total|Sum|Amount|Schum|SCHUM-HAFKADA-KOLEL|SACH-HAFKADA-KUPA-H-P)>/gi)) {
         const num = Number(String(m[1]).replace(/,/g, ""));
-        if (Number.isFinite(num) && num >= 10 && num < 100000000) {
+        if (Number.isFinite(num) && num > 0 && num < 100000000) {
           sumTags.push(num);
         }
       }
       if (sumTags.length > 0) {
-        const best = Math.max(...sumTags);
-        return best.toLocaleString("en-US", {
-          minimumFractionDigits: best % 1 !== 0 ? 2 : 0,
-          maximumFractionDigits: 2
-        });
+        return formatMoneyAmount(Math.max(...sumTags));
       }
 
+      // 4. גיבוי לטקסט חופשי / דוחות / מטבע
       const candidates = [];
-      const labeledMatches = text.matchAll(/(?:סכום\s*כולל|סכום|סה["״]?כ|לתשלום|סך הכל|total|amount|sum|שווי)[^\d\n]{0,25}([\d,]+(?:\.\d{1,2})?)/gi);
+      const labeledMatches = raw.matchAll(/(?:סכום\s*כולל|סכום|סה["״]?כ|לתשלום|סך הכל|total|amount|sum|שווי)[^\d\n]{0,25}([\d,]+(?:\.\d{1,2})?)/gi);
       for (const m of labeledMatches) {
         const num = Number(String(m[1]).replace(/,/g, ""));
         if (Number.isFinite(num) && num >= 10 && num < 100000000) {
@@ -1669,7 +1702,7 @@
       }
 
       if (candidates.length === 0) {
-        const currencyMatches = text.matchAll(/(?:₪|ש["״]?ח|ILS)\s*([\d,]+(?:\.\d{1,2})?)|([\d,]+(?:\.\d{1,2})?)\s*(?:₪|ש["״]?ח|ILS)/gi);
+        const currencyMatches = raw.matchAll(/(?:₪|ש["״]?ח|ILS)\s*([\d,]+(?:\.\d{1,2})?)|([\d,]+(?:\.\d{1,2})?)\s*(?:₪|ש["״]?ח|ILS)/gi);
         for (const m of currencyMatches) {
           const rawVal = m[1] || m[2];
           const num = Number(String(rawVal).replace(/,/g, ""));
@@ -1680,27 +1713,52 @@
       }
 
       if (candidates.length === 0) return null;
-      const best = Math.max(...candidates);
-      return best.toLocaleString("en-US", {
-        minimumFractionDigits: best % 1 !== 0 ? 2 : 0,
-        maximumFractionDigits: 2
-      });
+      return formatMoneyAmount(Math.max(...candidates));
     }
 
     function extractPrimaryMonthFromFile(text) {
-      const yyyymmdd = text.match(/\b(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\b/);
+      const raw = String(text || "");
+
+      const maskoretMatch = raw.match(/<CHODESH-MASKORET[^>]*>\s*(202\d)-(0[1-9]|1[0-2])-\d{2}\s*<\/CHODESH-MASKORET>/i);
+      if (maskoretMatch) return Number(maskoretMatch[2]);
+
+      const yyyymmdd = raw.match(/\b(202\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\b/);
       if (yyyymmdd) return Number(yyyymmdd[2]);
 
-      const iso = text.match(/\b(202\d)-(0[1-9]|1[0-2])\b/);
+      const iso = raw.match(/\b(202\d)-(0[1-9]|1[0-2])\b/);
       if (iso) return Number(iso[2]);
 
-      const slash = text.match(/\b(0?[1-9]|1[0-2])\/(202\d)\b/);
+      const slash = raw.match(/\b(0?[1-9]|1[0-2])\/(202\d)\b/);
       if (slash) return Number(slash[1]);
 
-      const word = text.match(/חודש\s*(0?[1-9]|1[0-2])\b/);
+      const word = raw.match(/חודש\s*(0?[1-9]|1[0-2])\b/);
       if (word) return Number(word[1]);
 
       return null;
+    }
+
+    function matchEmployerFromFile(fileName, text) {
+      const raw = String(text || "");
+      const xmlEmployerNames = [...raw.matchAll(/<(?:SHEM-MAASIK|SHEM-GOREM-SHOLECH)[^>]*>([^<]+)<\/(?:SHEM-MAASIK|SHEM-GOREM-SHOLECH)>/gi)]
+        .map(m => String(m[1] || "").trim())
+        .filter(Boolean);
+
+      const combined = `${fileName}\n${xmlEmployerNames.join("\n")}\n${raw}`;
+
+      const cleanName = s => String(s || "")
+        .replace(/\bבע["״]?מ\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      return employers.find(e => {
+        if (!e.name) return false;
+        if (combined.includes(e.name)) return true;
+        const normEmp = cleanName(e.name);
+        if (normEmp.length >= 3 && xmlEmployerNames.some(xn => cleanName(xn).includes(normEmp) || normEmp.includes(cleanName(xn)))) {
+          return true;
+        }
+        return false;
+      }) || null;
     }
 
     function copyDraftMessage(textareaId) {
@@ -1742,9 +1800,9 @@
       reader.onload = () => {
         const text = String(reader.result || "");
         const combined = `${file.name}\n${text}`;
-        const matchedEmp = employers.find(e => e.name && combined.includes(e.name));
+        const matchedEmp = matchEmployerFromFile(file.name, text);
         const primaryMonth = extractPrimaryMonthFromFile(combined);
-        const amountStr = extractAmountFromText(combined);
+        const amountStr = extractAmountFromText(text);
 
         const isMissingMonth = Boolean(
           matchedEmp &&
