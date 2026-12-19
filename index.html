@@ -741,7 +741,7 @@
               <th>תשלום חודשי (₪)</th>
               <th>שולם עד חודש</th>
               <th>סטטוס / כמה עוד לשלם</th>
-              <th class="no-print" style="width:110px;">עדכון מהיר</th>
+              <th class="no-print" style="width:155px;">עדכון מהיר</th>
             </tr>
           </thead>
           <tbody id="paymentsTbody"></tbody>
@@ -877,6 +877,7 @@
         note: String(emp.note || ""),
         monthlyFee: Number.isFinite(monthlyFeeRaw) && monthlyFeeRaw > 0 ? monthlyFeeRaw : 0,
         paidUntilMonth: Number.isFinite(paidUntilRaw) && paidUntilRaw >= 1 && paidUntilRaw <= 12 ? Math.floor(paidUntilRaw) : 0,
+        paymentCheck: Boolean(emp.paymentCheck),
         lastFileAmount: emp.lastFileAmount ? String(emp.lastFileAmount) : "",
         lastFileMonth: Number(emp.lastFileMonth) || 0,
         updatedAt: Number(emp.updatedAt) || 0
@@ -886,10 +887,25 @@
     function getPaymentSummary(emp) {
       const fee = Number(emp.monthlyFee) || 0;
       const paidUntil = Number(emp.paidUntilMonth) || 0;
+      const isChecking = Boolean(emp.paymentCheck);
       const targetMonth = Number(paymentsTargetMonth) || CURRENT_TARGET_MONTH;
+
+      if (isChecking) {
+        return {
+          hasFee: fee > 0,
+          isChecking: true,
+          fee,
+          paidUntil,
+          monthsOwed: 0,
+          amountOwed: 0,
+          isFullyPaid: false,
+          label: "בבדיקה 🔍"
+        };
+      }
       if (fee <= 0) {
         return {
           hasFee: false,
+          isChecking: false,
           fee: 0,
           paidUntil,
           monthsOwed: 0,
@@ -906,6 +922,7 @@
         : `נותר: ${amountOwed.toLocaleString("en-US")} ₪ (${monthsOwed} חוד׳)`;
       return {
         hasFee: true,
+        isChecking: false,
         fee,
         paidUntil,
         monthsOwed,
@@ -1202,6 +1219,7 @@
         note: "",
         monthlyFee: 0,
         paidUntilMonth: 0,
+        paymentCheck: false,
         updatedAt: Date.now()
       }, employers.length));
 
@@ -1757,7 +1775,14 @@
         emp.monthlyFee = Number.isFinite(v) && v > 0 ? v : 0;
       } else if (field === "paidUntilMonth") {
         const v = Number(value);
-        emp.paidUntilMonth = Number.isFinite(v) && v >= 0 && v <= 12 ? Math.floor(v) : 0;
+        if (v === -1) {
+          emp.paymentCheck = true;
+        } else {
+          emp.paymentCheck = false;
+          emp.paidUntilMonth = Number.isFinite(v) && v >= 0 && v <= 12 ? Math.floor(v) : 0;
+        }
+      } else if (field === "paymentCheck") {
+        emp.paymentCheck = Boolean(value);
       }
       emp.updatedAt = Date.now();
       saveAll(false, true);
@@ -1767,9 +1792,18 @@
       }
     }
 
+    function togglePaymentCheck(empId) {
+      const emp = employers.find(e => Number(e.id) === Number(empId));
+      if (!emp) return;
+      const next = !Boolean(emp.paymentCheck);
+      updateEmployerPayment(empId, "paymentCheck", next);
+      setStatus(next ? `"${emp.name}" סומן כבבדיקה בתשלומים.` : `בוטל סימון "בבדיקה" עבור "${emp.name}".`);
+    }
+
     function advancePaidMonth(empId) {
       const emp = employers.find(e => Number(e.id) === Number(empId));
       if (!emp) return;
+      emp.paymentCheck = false;
       const next = Math.min(12, (Number(emp.paidUntilMonth) || 0) + 1);
       updateEmployerPayment(empId, "paidUntilMonth", next);
       setStatus(`עודכן: "${emp.name}" שילם עד חודש ${next}.`);
@@ -1781,6 +1815,7 @@
       if (!tbody || !metaEl) return;
 
       let configured = 0;
+      let checkingCount = 0;
       let fullyPaidCount = 0;
       let owingCount = 0;
       let totalOwed = 0;
@@ -1794,6 +1829,10 @@
         if (p.hasFee) {
           configured++;
           totalMonthly += p.fee;
+        }
+        if (p.isChecking) {
+          checkingCount++;
+        } else if (p.hasFee) {
           if (p.isFullyPaid) {
             fullyPaidCount++;
           } else {
@@ -1802,14 +1841,20 @@
           }
         }
 
-        const statusBadge = !p.hasFee
-          ? `<span class="muted">לא הוגדר</span>`
-          : (p.isFullyPaid
-              ? `<span class="badge b-sent">שולם עד חודש ${p.paidUntil} ✅</span>`
-              : `<span class="badge b-miss">נותר: ${p.amountOwed.toLocaleString("en-US")} ₪ (${p.monthsOwed} חוד׳)</span>`);
+        const statusBadge = p.isChecking
+          ? `<span class="badge b-chk">בבדיקה 🔍</span>`
+          : (!p.hasFee
+              ? `<span class="muted">לא הוגדר</span>`
+              : (p.isFullyPaid
+                  ? `<span class="badge b-sent">שולם עד חודש ${p.paidUntil} ✅</span>`
+                  : `<span class="badge b-miss">נותר: ${p.amountOwed.toLocaleString("en-US")} ₪ (${p.monthsOwed} חוד׳)</span>`));
 
-        const monthOptions = [`<option value="0"${p.paidUntil === 0 ? " selected" : ""}>לא שולם</option>`]
-          .concat(MONTHS.map(m => `<option value="${m}"${p.paidUntil === m ? " selected" : ""}>חודש ${m}</option>`))
+        const selectedMonthVal = p.isChecking ? "-1" : String(p.paidUntil);
+        const monthOptions = [
+          `<option value="-1"${selectedMonthVal === "-1" ? " selected" : ""}>בבדיקה</option>`,
+          `<option value="0"${selectedMonthVal === "0" ? " selected" : ""}>לא שולם</option>`
+        ]
+          .concat(MONTHS.map(m => `<option value="${m}"${selectedMonthVal === String(m) ? " selected" : ""}>חודש ${m}</option>`))
           .join("");
 
         const tr = document.createElement("tr");
@@ -1827,7 +1872,10 @@
           </td>
           <td>${statusBadge}</td>
           <td class="no-print">
-            <button class="small success" onclick="advancePaidMonth(${emp.id})" ${p.paidUntil >= 12 ? "disabled" : ""}>+ חודש</button>
+            <div class="form-row" style="gap:6px;">
+              <button class="small success" onclick="advancePaidMonth(${emp.id})" ${(!p.isChecking && p.paidUntil >= 12) ? "disabled" : ""}>+ חודש</button>
+              <button class="small warn-btn" onclick="togglePaymentCheck(${emp.id})">${p.isChecking ? "בטל בדיקה" : "בבדיקה"}</button>
+            </div>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1836,7 +1884,7 @@
           id: emp.id,
           name: emp.name,
           contact: p.hasFee ? `${p.fee.toLocaleString("en-US")} ₪ / חודש` : "—",
-          sentMonths: p.paidUntil > 0 ? `עד חודש ${p.paidUntil}` : "לא שולם",
+          sentMonths: p.isChecking ? "בבדיקה" : (p.paidUntil > 0 ? `עד חודש ${p.paidUntil}` : "לא שולם"),
           statusText: p.label,
           note: emp.note || "—"
         });
@@ -1848,7 +1896,7 @@
           total: employers.length,
           withMissing: owingCount,
           withXfer: 0,
-          toCheck: employers.length - configured,
+          toCheck: checkingCount,
           allSent: fullyPaidCount,
           generatedAt: `${generatedAt} (חישוב עד חודש ${paymentsTargetMonth})`
         },
@@ -1860,6 +1908,7 @@
         `<div><strong>מוגדרים עם תעריף:</strong> ${configured}</div>` +
         `<div><strong>סה"כ חודשי צפוי:</strong> ${totalMonthly.toLocaleString("en-US")} ₪</div>` +
         `<div><strong>שילמו הכל עד חודש ${paymentsTargetMonth}:</strong> ${fullyPaidCount}</div>` +
+        `<div><strong>בבדיקה:</strong> ${checkingCount}</div>` +
         `<div><strong>חייבים תשלום:</strong> ${owingCount}</div>` +
         `<div><strong>סה"כ נותר לגבייה:</strong> ${totalOwed.toLocaleString("en-US")} ₪</div>`;
     }
