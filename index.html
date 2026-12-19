@@ -684,11 +684,30 @@
     </div>
   </div>
 
-  <!-- חלון מעקב תשלומים חדש -->
+  <!-- חלון מעקב תשלומים -->
   <div id="paymentsModal" class="modal-backdrop" onclick="onBackdropClick(event, 'paymentsModal')">
     <div class="modal-box wide">
       <div class="modal-head">
-        <h2>דוח ומעקב תשלומים — 2026</h2>
+        <div class="form-row">
+          <h2 style="margin:0;">דוח ומעקב תשלומים — 2026</h2>
+          <label class="no-print" style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#475569;">
+            חישוב עד חודש:
+            <select id="paymentsTargetMonthSelect" class="compact-select" onchange="changePaymentsTargetMonth(this.value)">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11" selected>11</option>
+              <option value="12">12</option>
+            </select>
+          </label>
+        </div>
         <div class="form-row no-print">
           <button class="success" onclick="window.print()">הדפס / שמור PDF</button>
           <button class="close-btn" onclick="closeModal('paymentsModal')">סגור ✕</button>
@@ -784,7 +803,8 @@
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec";
     const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     const RLM = "\u200F";
-    const CURRENT_TARGET_MONTH = new Date().getMonth() + 1;
+    const CURRENT_TARGET_MONTH = 11; // ברירת מחדל: חודש 11 (חודש 12 יוצא ב-01/2027)
+    let paymentsTargetMonth = CURRENT_TARGET_MONTH;
 
     const DEFAULT_EMPLOYERS = [
       { id: 1,  name: "אחים אבו עביד",       email: "", phone: "", missing: [2, 8, 9, 10, 11],             check: false, note: "" },
@@ -866,6 +886,7 @@
     function getPaymentSummary(emp) {
       const fee = Number(emp.monthlyFee) || 0;
       const paidUntil = Number(emp.paidUntilMonth) || 0;
+      const targetMonth = Number(paymentsTargetMonth) || CURRENT_TARGET_MONTH;
       if (fee <= 0) {
         return {
           hasFee: false,
@@ -877,7 +898,7 @@
           label: "לא הוגדר תשלום"
         };
       }
-      const monthsOwed = Math.max(0, CURRENT_TARGET_MONTH - paidUntil);
+      const monthsOwed = Math.max(0, targetMonth - paidUntil);
       const amountOwed = monthsOwed * fee;
       const isFullyPaid = monthsOwed === 0;
       const label = isFullyPaid
@@ -1712,9 +1733,20 @@
 
     // --- דוח ומעקב תשלומים ---
     function openPaymentsModal() {
+      const sel = document.getElementById("paymentsTargetMonthSelect");
+      if (sel) sel.value = String(paymentsTargetMonth);
       renderPaymentsModal();
       document.getElementById("payMailStatus").textContent = "";
       document.getElementById("paymentsModal").classList.add("open");
+    }
+
+    function changePaymentsTargetMonth(val) {
+      const m = Number(val);
+      paymentsTargetMonth = (Number.isFinite(m) && m >= 1 && m <= 12) ? m : CURRENT_TARGET_MONTH;
+      renderPaymentsModal();
+      if (document.getElementById("reportModal")?.classList.contains("open")) {
+        openSummaryReport();
+      }
     }
 
     function updateEmployerPayment(empId, field, value) {
@@ -1818,7 +1850,7 @@
           withXfer: 0,
           toCheck: employers.length - configured,
           allSent: fullyPaidCount,
-          generatedAt: `${generatedAt} (חישוב עד חודש ${CURRENT_TARGET_MONTH})`
+          generatedAt: `${generatedAt} (חישוב עד חודש ${paymentsTargetMonth})`
         },
         rows: reportRows
       };
@@ -1827,7 +1859,7 @@
         `<div><strong>סה"כ מעסיקים:</strong> ${employers.length}</div>` +
         `<div><strong>מוגדרים עם תעריף:</strong> ${configured}</div>` +
         `<div><strong>סה"כ חודשי צפוי:</strong> ${totalMonthly.toLocaleString("en-US")} ₪</div>` +
-        `<div><strong>שילמו הכל עד חודש ${CURRENT_TARGET_MONTH}:</strong> ${fullyPaidCount}</div>` +
+        `<div><strong>שילמו הכל עד חודש ${paymentsTargetMonth}:</strong> ${fullyPaidCount}</div>` +
         `<div><strong>חייבים תשלום:</strong> ${owingCount}</div>` +
         `<div><strong>סה"כ נותר לגבייה:</strong> ${totalOwed.toLocaleString("en-US")} ₪</div>`;
     }
