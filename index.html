@@ -358,6 +358,18 @@
           <button class="close-btn" onclick="closeModal('reportModal')">סגור ✕</button>
         </div>
       </div>
+
+      <div class="report-mail-box no-print">
+        <div style="font-size:14px; font-weight:700; margin-bottom:8px;">שליחת מסמך הריכוז למיילים:</div>
+        <div class="form-row">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;"><input type="checkbox" id="reportMailTifaul" checked />tifaul.company@gmail.com</label>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;"><input type="checkbox" id="reportMailBahaa" checked />bahaa.misrad@gmail.com</label>
+          <input type="text" id="reportExtraEmails" placeholder="מיילים נוספים..." style="flex:1 1 220px;" />
+          <button id="sendReportMailBtn" class="mail-btn" onclick="sendSummaryReportEmail()">📤 שלח דוח ריכוז</button>
+        </div>
+        <div id="reportMailStatus" class="muted" style="margin-top:6px;"></div>
+      </div>
+
       <div class="report-meta" id="reportMeta"></div>
       <div class="table-wrap">
         <table class="report-table">
@@ -757,7 +769,51 @@
         tr.innerHTML = `<td>${emp.id}</td><td><strong>${escapeHtml(emp.name)}</strong></td><td>${escapeHtml([emp.email,emp.phone].filter(Boolean).join(" | ") || "—")}</td><td>${escapeHtml(b.sentMonths.join(", ") || "אין")}</td><td>${escapeHtml(b.isCheck ? "לבדיקה" : (b.isAllSent ? "הכל משודר" : `לא שודרו: ${b.untransmittedMonths.join(", ")}`))}</td ><td>${escapeHtml(p.label)}</td><td>${escapeHtml(emp.note || "—")}</td>`;
         tbody.appendChild(tr);
       }
+      document.getElementById("reportMailStatus").textContent = "";
       document.getElementById("reportModal").classList.add("open");
+    }
+
+    async function sendSummaryReportEmail() {
+      const recipients = [];
+      if (document.getElementById("reportMailTifaul")?.checked) recipients.push("tifaul.company@gmail.com");
+      if (document.getElementById("reportMailBahaa")?.checked) recipients.push("bahaa.misrad@gmail.com");
+      for (const e of (document.getElementById("reportExtraEmails")?.value || "").split(",").map(s => s.trim()).filter(s => s.includes("@"))) {
+        if (!recipients.includes(e)) recipients.push(e);
+      }
+      const statusEl = document.getElementById("reportMailStatus");
+      if (!recipients.length) { if (statusEl) statusEl.textContent = "בחר מייל."; return; }
+
+      const rows = employers.map(emp => {
+        const b = getEmployerMonthBreakdown(emp);
+        const p = getPaymentSummary(emp);
+        return {
+          id: emp.id,
+          name: emp.name,
+          contact: [emp.email, emp.phone].filter(Boolean).join(" | ") || "—",
+          sentMonths: b.sentMonths.join(", ") || "אין",
+          statusText: b.isCheck ? "לבדיקה" : (b.isAllSent ? "הכל משודר" : `לא שודרו: ${b.untransmittedMonths.join(", ")}`),
+          paymentText: p.label,
+          note: emp.note || "—"
+        };
+      });
+
+      const btn = document.getElementById("sendReportMailBtn");
+      if (btn) btn.disabled = true;
+      try {
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "sendSummaryReport",
+            recipients,
+            report: { meta: { total: employers.length, generatedAt: new Date().toLocaleString("he-IL") }, rows }
+          })
+        });
+        if (statusEl) statusEl.textContent = `נשלח ל-${recipients.join(", ")}.`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function openWaQueueModal() {
