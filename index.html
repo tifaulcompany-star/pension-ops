@@ -64,7 +64,7 @@
       font-size: 15px;
       border-radius: 9px;
     }
-    input[type="text"], input[type="email"], input[type="tel"], input[type="search"], select {
+    input[type="text"], input[type="email"], input[type="tel"], input[type="search"], input[type="number"], select {
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       background: #fff;
@@ -79,6 +79,20 @@
     }
     select.compact-select {
       min-width: 125px;
+      flex: 0 0 auto;
+    }
+    input.pay-input {
+      min-width: 95px;
+      width: 105px;
+      padding: 7px 9px;
+      font-size: 14px;
+      flex: 0 0 auto;
+    }
+    select.pay-select {
+      min-width: 120px;
+      width: 130px;
+      padding: 7px 9px;
+      font-size: 14px;
       flex: 0 0 auto;
     }
     textarea.draft-msg {
@@ -131,6 +145,8 @@
     button.whatsapp:hover { background: #15803d; }
     button.purple { background: #6d28d9; }
     button.purple:hover { background: #5b21b6; }
+    button.pay-btn { background: #0f766e; }
+    button.pay-btn:hover { background: #115e59; }
     button.warn-btn { background: #d97706; }
     button.warn-btn:hover { background: #b45309; }
     button.mail-btn { background: #0369a1; }
@@ -261,7 +277,7 @@
       overflow: auto;
     }
     .modal-box.wide {
-      max-width: 1020px;
+      max-width: 1060px;
     }
     .modal-head {
       display: flex;
@@ -440,7 +456,7 @@
       .app, .no-print, .close-btn {
         display: none !important;
       }
-      #reportModal {
+      #reportModal, #paymentsModal {
         position: static !important;
         display: block !important;
         background: #ffffff !important;
@@ -467,6 +483,7 @@
         <div class="form-row">
           <button class="whatsapp" id="openWaQueueBtn" onclick="openWaQueueModal()">💬 הודעות קבצים (0)</button>
           <button class="purple" onclick="openSummaryReport()">מסמך ריכוז והדפסה</button>
+          <button class="pay-btn" onclick="openPaymentsModal()">💳 מעקב תשלומים</button>
           <button class="success" onclick="syncFromCloud(false)">סנכרן מייל וענן עכשיו</button>
           <button class="secondary" onclick="saveAll(true, true)">שמור מצב</button>
           <button class="backup-btn" onclick="triggerDriveBackup()">💾 גיבוי לדרייב</button>
@@ -551,6 +568,7 @@
     </div>
   </div>
 
+  <!-- חלון הודעות קבצים -->
   <div id="waQueueModal" class="modal-backdrop" onclick="onBackdropClick(event, 'waQueueModal')">
     <div class="modal-box">
       <div class="modal-head">
@@ -561,6 +579,7 @@
     </div>
   </div>
 
+  <!-- חלון מעסיק -->
   <div id="empModal" class="modal-backdrop" onclick="onBackdropClick(event, 'empModal')">
     <div class="modal-box">
       <div class="modal-head">
@@ -665,6 +684,54 @@
     </div>
   </div>
 
+  <!-- חלון מעקב תשלומים חדש -->
+  <div id="paymentsModal" class="modal-backdrop" onclick="onBackdropClick(event, 'paymentsModal')">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h2>דוח ומעקב תשלומים — 2026</h2>
+        <div class="form-row no-print">
+          <button class="success" onclick="window.print()">הדפס / שמור PDF</button>
+          <button class="close-btn" onclick="closeModal('paymentsModal')">סגור ✕</button>
+        </div>
+      </div>
+
+      <div class="report-mail-box no-print">
+        <div style="font-size:14px; font-weight:700; margin-bottom:8px;">שליחת דוח התשלומים למיילים:</div>
+        <div class="form-row">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="payMailTifaul" checked />
+            tifaul.company@gmail.com
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="payMailBahaa" checked />
+            bahaa.misrad@gmail.com
+          </label>
+          <input type="text" id="payExtraEmails" placeholder="מיילים נוספים (מופרדים בפסיק)..." style="flex:1 1 220px;" />
+          <button id="sendPayMailBtn" class="mail-btn" onclick="sendPaymentsReportEmail()">📤 שלח דוח</button>
+        </div>
+        <div id="payMailStatus" class="muted" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="report-meta" id="paymentsMeta"></div>
+      <div class="table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th style="width:45px;">#</th>
+              <th>שם מעסיק</th>
+              <th>תשלום חודשי (₪)</th>
+              <th>שולם עד חודש</th>
+              <th>סטטוס / כמה עוד לשלם</th>
+              <th class="no-print" style="width:110px;">עדכון מהיר</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון מסמך ריכוז והדפסה -->
   <div id="reportModal" class="modal-backdrop" onclick="onBackdropClick(event, 'reportModal')">
     <div class="modal-box wide">
       <div class="modal-head">
@@ -702,6 +769,7 @@
               <th>מייל / טלפון</th>
               <th>חודשים ששודרו</th>
               <th>סטטוס חודשים</th>
+              <th>תשלומים</th>
               <th>הערות</th>
             </tr>
           </thead>
@@ -716,6 +784,7 @@
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwG3OwditkQZYY_wOQUbubsk1o0twin_UdrE1M9F8cHp-eI0Qi2BHFxBR7LcGG8b7LC/exec";
     const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     const RLM = "\u200F";
+    const CURRENT_TARGET_MONTH = new Date().getMonth() + 1;
 
     const DEFAULT_EMPLOYERS = [
       { id: 1,  name: "אחים אבו עביד",       email: "", phone: "", missing: [2, 8, 9, 10, 11],             check: false, note: "" },
@@ -774,6 +843,8 @@
     }
 
     function normalizeEmployer(emp, idx) {
+      const monthlyFeeRaw = Number(emp.monthlyFee);
+      const paidUntilRaw = Number(emp.paidUntilMonth);
       return {
         id: emp.id || idx + 1,
         name: String(emp.name || `מעסיק ${idx + 1}`).trim(),
@@ -784,9 +855,42 @@
         clearedTransferMonths: normalizeMonthList(emp.clearedTransferMonths),
         check: Boolean(emp.check),
         note: String(emp.note || ""),
+        monthlyFee: Number.isFinite(monthlyFeeRaw) && monthlyFeeRaw > 0 ? monthlyFeeRaw : 0,
+        paidUntilMonth: Number.isFinite(paidUntilRaw) && paidUntilRaw >= 1 && paidUntilRaw <= 12 ? Math.floor(paidUntilRaw) : 0,
         lastFileAmount: emp.lastFileAmount ? String(emp.lastFileAmount) : "",
         lastFileMonth: Number(emp.lastFileMonth) || 0,
         updatedAt: Number(emp.updatedAt) || 0
+      };
+    }
+
+    function getPaymentSummary(emp) {
+      const fee = Number(emp.monthlyFee) || 0;
+      const paidUntil = Number(emp.paidUntilMonth) || 0;
+      if (fee <= 0) {
+        return {
+          hasFee: false,
+          fee: 0,
+          paidUntil,
+          monthsOwed: 0,
+          amountOwed: 0,
+          isFullyPaid: false,
+          label: "לא הוגדר תשלום"
+        };
+      }
+      const monthsOwed = Math.max(0, CURRENT_TARGET_MONTH - paidUntil);
+      const amountOwed = monthsOwed * fee;
+      const isFullyPaid = monthsOwed === 0;
+      const label = isFullyPaid
+        ? `שולם עד חודש ${paidUntil} ✅`
+        : `נותר: ${amountOwed.toLocaleString("en-US")} ₪ (${monthsOwed} חוד׳)`;
+      return {
+        hasFee: true,
+        fee,
+        paidUntil,
+        monthsOwed,
+        amountOwed,
+        isFullyPaid,
+        label
       };
     }
 
@@ -814,6 +918,7 @@
     let modalSaveTimer = null;
     let isSyncing = false;
     let latestReportPayload = null;
+    let latestPaymentsReportPayload = null;
 
     function buildCloudStateObject() {
       return {
@@ -1074,6 +1179,8 @@
         missing,
         check: false,
         note: "",
+        monthlyFee: 0,
+        paidUntilMonth: 0,
         updatedAt: Date.now()
       }, employers.length));
 
@@ -1603,6 +1710,176 @@
       reader.readAsText(file, "UTF-8");
     }
 
+    // --- דוח ומעקב תשלומים ---
+    function openPaymentsModal() {
+      renderPaymentsModal();
+      document.getElementById("payMailStatus").textContent = "";
+      document.getElementById("paymentsModal").classList.add("open");
+    }
+
+    function updateEmployerPayment(empId, field, value) {
+      const emp = employers.find(e => Number(e.id) === Number(empId));
+      if (!emp) return;
+      if (field === "monthlyFee") {
+        const v = Number(value);
+        emp.monthlyFee = Number.isFinite(v) && v > 0 ? v : 0;
+      } else if (field === "paidUntilMonth") {
+        const v = Number(value);
+        emp.paidUntilMonth = Number.isFinite(v) && v >= 0 && v <= 12 ? Math.floor(v) : 0;
+      }
+      emp.updatedAt = Date.now();
+      saveAll(false, true);
+      renderPaymentsModal();
+      if (document.getElementById("reportModal")?.classList.contains("open")) {
+        openSummaryReport();
+      }
+    }
+
+    function advancePaidMonth(empId) {
+      const emp = employers.find(e => Number(e.id) === Number(empId));
+      if (!emp) return;
+      const next = Math.min(12, (Number(emp.paidUntilMonth) || 0) + 1);
+      updateEmployerPayment(empId, "paidUntilMonth", next);
+      setStatus(`עודכן: "${emp.name}" שילם עד חודש ${next}.`);
+    }
+
+    function renderPaymentsModal() {
+      const tbody = document.getElementById("paymentsTbody");
+      const metaEl = document.getElementById("paymentsMeta");
+      if (!tbody || !metaEl) return;
+
+      let configured = 0;
+      let fullyPaidCount = 0;
+      let owingCount = 0;
+      let totalOwed = 0;
+      let totalMonthly = 0;
+
+      const reportRows = [];
+      tbody.innerHTML = "";
+
+      for (const emp of employers) {
+        const p = getPaymentSummary(emp);
+        if (p.hasFee) {
+          configured++;
+          totalMonthly += p.fee;
+          if (p.isFullyPaid) {
+            fullyPaidCount++;
+          } else {
+            owingCount++;
+            totalOwed += p.amountOwed;
+          }
+        }
+
+        const statusBadge = !p.hasFee
+          ? `<span class="muted">לא הוגדר</span>`
+          : (p.isFullyPaid
+              ? `<span class="badge b-sent">שולם עד חודש ${p.paidUntil} ✅</span>`
+              : `<span class="badge b-miss">נותר: ${p.amountOwed.toLocaleString("en-US")} ₪ (${p.monthsOwed} חוד׳)</span>`);
+
+        const monthOptions = [`<option value="0"${p.paidUntil === 0 ? " selected" : ""}>לא שולם</option>`]
+          .concat(MONTHS.map(m => `<option value="${m}"${p.paidUntil === m ? " selected" : ""}>חודש ${m}</option>`))
+          .join("");
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${emp.id}</td>
+          <td><strong>${escapeHtml(emp.name)}</strong></td>
+          <td>
+            <input type="number" class="pay-input" min="0" step="1" placeholder="סכום" value="${emp.monthlyFee || ""}"
+              onchange="updateEmployerPayment(${emp.id}, 'monthlyFee', this.value)" />
+          </td>
+          <td>
+            <select class="pay-select" onchange="updateEmployerPayment(${emp.id}, 'paidUntilMonth', this.value)">
+              ${monthOptions}
+            </select>
+          </td>
+          <td>${statusBadge}</td>
+          <td class="no-print">
+            <button class="small success" onclick="advancePaidMonth(${emp.id})" ${p.paidUntil >= 12 ? "disabled" : ""}>+ חודש</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        reportRows.push({
+          id: emp.id,
+          name: emp.name,
+          contact: p.hasFee ? `${p.fee.toLocaleString("en-US")} ₪ / חודש` : "—",
+          sentMonths: p.paidUntil > 0 ? `עד חודש ${p.paidUntil}` : "לא שולם",
+          statusText: p.label,
+          note: emp.note || "—"
+        });
+      }
+
+      const generatedAt = new Date().toLocaleString("he-IL");
+      latestPaymentsReportPayload = {
+        meta: {
+          total: employers.length,
+          withMissing: owingCount,
+          withXfer: 0,
+          toCheck: employers.length - configured,
+          allSent: fullyPaidCount,
+          generatedAt: `${generatedAt} (חישוב עד חודש ${CURRENT_TARGET_MONTH})`
+        },
+        rows: reportRows
+      };
+
+      metaEl.innerHTML =
+        `<div><strong>סה"כ מעסיקים:</strong> ${employers.length}</div>` +
+        `<div><strong>מוגדרים עם תעריף:</strong> ${configured}</div>` +
+        `<div><strong>סה"כ חודשי צפוי:</strong> ${totalMonthly.toLocaleString("en-US")} ₪</div>` +
+        `<div><strong>שילמו הכל עד חודש ${CURRENT_TARGET_MONTH}:</strong> ${fullyPaidCount}</div>` +
+        `<div><strong>חייבים תשלום:</strong> ${owingCount}</div>` +
+        `<div><strong>סה"כ נותר לגבייה:</strong> ${totalOwed.toLocaleString("en-US")} ₪</div>`;
+    }
+
+    async function sendPaymentsReportEmail() {
+      if (!WEB_APP_URL) {
+        document.getElementById("payMailStatus").textContent = "חסרה כתובת Web App.";
+        return;
+      }
+      renderPaymentsModal();
+
+      const recipients = [];
+      if (document.getElementById("payMailTifaul")?.checked) recipients.push("tifaul.company@gmail.com");
+      if (document.getElementById("payMailBahaa")?.checked) recipients.push("bahaa.misrad@gmail.com");
+      const extraRaw = (document.getElementById("payExtraEmails")?.value || "").trim();
+      if (extraRaw) {
+        for (const addr of extraRaw.split(",")) {
+          const clean = addr.trim();
+          if (clean && clean.includes("@") && !recipients.includes(clean)) {
+            recipients.push(clean);
+          }
+        }
+      }
+
+      if (recipients.length === 0) {
+        document.getElementById("payMailStatus").textContent = "בחר או הזן לפחות כתובת מייל אחת.";
+        return;
+      }
+
+      const btn = document.getElementById("sendPayMailBtn");
+      if (btn) btn.disabled = true;
+      try {
+        document.getElementById("payMailStatus").textContent = "שולח דוח תשלומים (PDF) למיילים...";
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "sendSummaryReport",
+            cloudState: buildCloudStateObject(),
+            recipients,
+            report: latestPaymentsReportPayload
+          })
+        });
+        document.getElementById("payMailStatus").textContent = `דוח התשלומים נשלח בהצלחה ל-${recipients.join(", ")}.`;
+      } catch (e) {
+        document.getElementById("payMailStatus").textContent = "אירעה תקלה בשליחת הדוח.";
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     // --- מסמך ריכוז והדפסה + שליחת דוח למייל ---
     function openSummaryReport() {
       const total = employers.length;
@@ -1633,6 +1910,7 @@
           statusText = parts.join(" | ");
         }
 
+        const p = getPaymentSummary(emp);
         const contactParts = [];
         if (emp.email) contactParts.push(emp.email);
         if (emp.phone) contactParts.push(emp.phone);
@@ -1643,7 +1921,8 @@
           contact: contactParts.join(" | ") || "—",
           sentMonths: b.sentMonths.length > 0 ? b.sentMonths.join(", ") : "אין",
           statusText,
-          note: emp.note || "—"
+          paymentText: p.label,
+          note: emp.note ? `${emp.note} | תשלום: ${p.label}` : `תשלום: ${p.label}`
         };
       });
 
@@ -1678,13 +1957,15 @@
           .filter(Boolean)
           .map(s => `<div class="report-line">${escapeHtml(s)}</div>`)
           .join("");
+        const rawEmpNote = r.note.split("| תשלום:")[0].trim();
         tr.innerHTML = `
           <td>${r.id}</td>
           <td><strong>${escapeHtml(r.name)}</strong></td>
           <td>${escapeHtml(r.contact)}</td>
           <td>${escapeHtml(r.sentMonths)}</td>
           <td>${statusLines || "—"}</td>
-          <td>${escapeHtml(r.note)}</td>
+          <td>${escapeHtml(r.paymentText)}</td>
+          <td>${escapeHtml(rawEmpNote === `תשלום: ${r.paymentText}` ? "—" : (rawEmpNote || "—"))}</td>
         `;
         tbody.appendChild(tr);
       }
